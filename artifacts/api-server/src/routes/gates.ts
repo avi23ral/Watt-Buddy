@@ -70,11 +70,21 @@ router.post("/gates/:gate/verify", async (req, res) => {
 
   // Apply side effects from form data
   const updates: Partial<typeof householdsTable.$inferInsert> = {};
-  if (gate === "solar" && bodyParse.data.solarKw) {
-    updates.solarKw = String(bodyParse.data.solarKw);
+  if (gate === "solar") {
+    const v = bodyParse.data.solarKw;
+    if (v == null || !Number.isFinite(v) || v <= 0) {
+      res.status(400).json({ error: "Solar capacity (kW) must be greater than 0." });
+      return;
+    }
+    updates.solarKw = String(v);
   }
-  if (gate === "battery" && bodyParse.data.batteryKwh) {
-    updates.batteryKwh = String(bodyParse.data.batteryKwh);
+  if (gate === "battery") {
+    const v = bodyParse.data.batteryKwh;
+    if (v == null || !Number.isFinite(v) || v <= 0) {
+      res.status(400).json({ error: "Battery capacity (kWh) must be greater than 0." });
+      return;
+    }
+    updates.batteryKwh = String(v);
   }
   if (Object.keys(updates).length > 0) {
     await db.update(householdsTable).set(updates).where(eq(householdsTable.id, household.id));

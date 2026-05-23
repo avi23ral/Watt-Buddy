@@ -64,18 +64,60 @@ export default function Ladder() {
     }
   });
 
-  const form = useForm({
+  const form = useForm<{
+    accountNumber: string;
+    meterNumber: string;
+    installDate: string;
+    solarKw: number | "";
+    batteryKwh: number | "";
+    inverterMake: string;
+    inverterModel: string;
+    sseGReference: string;
+    vppConsent: boolean;
+  }>({
     defaultValues: {
-      accountNumber: "", meterNumber: "", installDate: "", solarKw: 0, batteryKwh: 0, inverterMake: "", inverterModel: "", sseGReference: "", vppConsent: false
-    }
+      accountNumber: "", meterNumber: "", installDate: "", solarKw: "", batteryKwh: "", inverterMake: "", inverterModel: "", sseGReference: "", vppConsent: false,
+    },
   });
 
-  const onSubmit = async (data: any) => {
+  const onSubmit = async (raw: Record<string, unknown>) => {
     if (!verifyingGate) return;
+    const payload: Record<string, unknown> = {};
+    if (verifyingGate === "eskom_account") payload.accountNumber = raw.accountNumber;
+    if (verifyingGate === "smart_meter") payload.meterNumber = raw.meterNumber;
+    if (verifyingGate === "solar") {
+      const v = Number(raw.solarKw);
+      if (!Number.isFinite(v) || v <= 0) {
+        toast({ title: "Enter your solar size", description: "Solar capacity in kW must be greater than 0.", variant: "destructive" });
+        return;
+      }
+      payload.solarKw = v;
+    }
+    if (verifyingGate === "battery") {
+      const v = Number(raw.batteryKwh);
+      if (!Number.isFinite(v) || v <= 0) {
+        toast({ title: "Enter your battery size", description: "Battery capacity in kWh must be greater than 0.", variant: "destructive" });
+        return;
+      }
+      payload.batteryKwh = v;
+    }
+    if (verifyingGate === "sseg") payload.sseGReference = raw.sseGReference;
+    if (verifyingGate === "dispatchable_inverter") {
+      payload.inverterMake = raw.inverterMake;
+      payload.inverterModel = raw.inverterModel;
+    }
+    if (verifyingGate === "vpp") {
+      if (!raw.vppConsent) {
+        toast({ title: "Consent required", description: "Tick the box to enroll your battery in the VPP.", variant: "destructive" });
+        return;
+      }
+      payload.vppConsent = true;
+    }
     try {
-      await verifyGate({ gate: verifyingGate, data });
+      await verifyGate({ gate: verifyingGate, data: payload });
+      form.reset();
     } catch (e) {
-      console.error(e);
+      toast({ title: "Verification failed", description: e instanceof Error ? e.message : "Please try again.", variant: "destructive" });
     }
   };
 
@@ -147,12 +189,50 @@ export default function Ladder() {
               )}
               {verifyingGate === 'solar' && (
                 <FormField control={form.control} name="solarKw" render={({ field }) => (
-                  <FormItem><FormLabel>Solar Capacity (kW)</FormLabel><FormControl><Input type="number" step="0.1" {...field} onChange={e => field.onChange(Number(e.target.value))} required /></FormControl></FormItem>
+                  <FormItem>
+                    <FormLabel>Solar Capacity (kW peak)</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        step="0.1"
+                        min="0.1"
+                        max="50"
+                        inputMode="decimal"
+                        placeholder="e.g. 5.5"
+                        autoFocus
+                        value={field.value === "" || field.value == null ? "" : String(field.value)}
+                        onChange={(e) => {
+                          const v = e.target.value;
+                          field.onChange(v === "" ? "" : Number(v));
+                        }}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
                 )} />
               )}
               {verifyingGate === 'battery' && (
                 <FormField control={form.control} name="batteryKwh" render={({ field }) => (
-                  <FormItem><FormLabel>Battery Capacity (kWh)</FormLabel><FormControl><Input type="number" step="0.1" {...field} onChange={e => field.onChange(Number(e.target.value))} required /></FormControl></FormItem>
+                  <FormItem>
+                    <FormLabel>Battery Capacity (kWh)</FormLabel>
+                    <FormControl>
+                      <Input
+                        type="number"
+                        step="0.1"
+                        min="0.1"
+                        max="100"
+                        inputMode="decimal"
+                        placeholder="e.g. 13.5"
+                        autoFocus
+                        value={field.value === "" || field.value == null ? "" : String(field.value)}
+                        onChange={(e) => {
+                          const v = e.target.value;
+                          field.onChange(v === "" ? "" : Number(v));
+                        }}
+                      />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
                 )} />
               )}
               {verifyingGate === 'sseg' && (
