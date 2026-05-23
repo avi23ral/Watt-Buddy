@@ -1,0 +1,182 @@
+import { Router, type IRouter } from "express";
+import {
+  db,
+  capabilitiesTable,
+  householdsTable,
+  pointsLedgerTable,
+  referralCodesTable,
+  referralsTable,
+  streaksTable,
+} from "@workspace/db";
+import { and, eq, isNull } from "drizzle-orm";
+import { CompleteOnboardingBody } from "@workspace/api-zod";
+import { capsFromStartingProfile, tierFromCaps, type StartingProfile } from "../lib/tier";
+import { hashString } from "../lib/rng";
+import { getHouseholdByUser } from "../lib/db-helpers";
+import { buildMeSnapshot } from "../lib/snapshot";
+import { GetMeResponse } from "@workspace/api-zod";
+
+const router: IRouter = Router();
+
+function randomCode(): string {
+  const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  let s = "";
+  for (let i = 0; i < 6; i++) s += alphabet[Math.floor(Math.random() * alphabet.length)];
+  return s;
+}
+
+router.post("/onboarding", async (req, res) => {
+  if (!req.isAuthenticated()) {
+    res.status(401).json({ error: "Unauthorized" });
+    return;
+  }
+  const parsed = CompleteOnboardingBody.safeParse(req.body);
+  if (!parsed.success) {
+    res.status(400).json({ error: parsed.error.message });
+    return;
+  }
+  const input = parsed.data;
+  const flags = capsFromStartingProfile(input.startingProfile as StartingProfile);
+  const seed =
+    hashString(`${req.user.id}|${input.suburb}|${input.province}|${input.startingProfile}`) >>> 0;
+
+  const existing = await getHouseholdByUser(req.user.id);
+
+  if (existing) {
+    await db
+      .update(householdsTable)
+      .set({
+        suburb: input.suburb,
+        province: input.province,
+        monthlyConsumptionKwh: String(input.monthlyConsumptionKwh),
+        solarKw: String(input.solarKw ?? 0),
+        batteryKwh: String(input.batteryKwh ?? 0),
+        startingProfile: input.startingProfile,
+      })
+      .where(eq(householdsTable.id, existing.id));
+    await db
+      .update(capabilitiesTable)
+      .set({
+        eskomAccount: flags.eskom_account,
+        smartMeter: flags.smart_meter,
+        solar: flags.solar,
+        sseg: flags.sseg,
+        battery: flags.battery,
+        dispatchableInverter: flags.dispatchable_inverter,
+        vpp: flags.vpp,
+      })
+      .where(eq(capabilitiesTable.householdId, existing.id));
+    const snapshot = await buildMeSnapshot(req.user);
+    res.json(GetMeResponse.parse(snapshot));
+    return;
+  }
+
+  const [household] = await db
+    .insert(householdsTable)
+    .values({
+      userId: req.user.id,
+      suburb: input.suburb,
+      province: input.province,
+      monthlyConsumptionKwh: String(input.monthlyConsumptionKwh),
+      solarKw: String(input.solarKw ?? 0),
+      batteryKwh: String(input.batteryKwh ?? 0),
+      startingProfile: input.startingProfile,
+      simSeed: seed,
+    })
+    .returning();
+
+  await db.insert(capabilitiesTable).values({
+    householdId: household!.id,
+    eskomAccount: flags.eskom_account,
+    smartMeter: flags.smart_meter,
+    solar: flags.solar,
+    sseg: flags.sseg,
+    battery: flags.battery,
+    dispatchableInverter: flags.dispatchable_inverter,
+    vpp: flags.vpp,
+  });
+
+  // Seed referral code
+  let code = randomCode();
+  for (let i = 0; i < 5; i++) {
+    const dupe = await db
+      .select()
+      .from(referralCodesTable)
+      .where(eq(referralCodesTable.code, code))
+      .limit(1);
+    if (dupe.length === 0) break;
+    code = randomCode();
+  }
+  await db
+    .insert(referralCodesTable)
+    .values({ userId: req.user.id, code })
+    .onConflictDoNothing();
+
+  // Seed streaks
+  await db
+    .insert(streaksTable)
+    .values([
+      { householdId: household!.id, kind: "export_days", current: 0, longest: 0 },
+      { householdId: household!.id, kind: "peak_avoid_days", current: 0, longest: 0 },
+      { householdId: household!.id, kind: "dispatch_days", current: 0, longest: 0 },
+    ])
+    .onConflictDoNothing();
+
+  // Seed some achievement points for each pre-flipped capability
+  const seededEvents = (Object.keys(flags) as Array<keyof typeof flags>)
+    .filter((k) => flags[k])
+    .map((k) => ({
+      householdId: household!.id,
+      source: "gate_unlock" as const,
+      label: `Started at ${k.replace(/_/g, " ")}`,
+      points: 50,
+    }));
+  if (seededEvents.length > 0) {
+    await db.insert(pointsLedgerTable).values(seededEvents);
+  }
+
+  // Apply referral code if provided
+  if (input.referralCode) {
+    const owner = await db
+      .select()
+      .from(referralCodesTable)
+      .where(eq(referralCodesTable.code, input.referralCode.toUpperCase()))
+      .limit(1);
+    if (owner[0] && owner[0].userId !== req.user.id) {
+      const newTier = tierFromCaps(flags);
+      const reachedL3 = newTier >= 3;
+      await db
+        .insert(referralsTable)
+        .values({
+          code: input.referralCode.toUpperCase(),
+          ownerUserId: owner[0].userId,
+          referredUserId: req.user.id,
+          status: reachedL3 ? "credited" : "pending",
+          creditedZar: reachedL3 ? "50.00" : null,
+          creditedAt: reachedL3 ? new Date() : null,
+        })
+        .onConflictDoNothing();
+      if (reachedL3) {
+        const ownerHousehold = await db
+          .select()
+          .from(householdsTable)
+          .where(eq(householdsTable.userId, owner[0].userId))
+          .limit(1);
+        if (ownerHousehold[0]) {
+          await db.insert(pointsLedgerTable).values({
+            householdId: ownerHousehold[0].id,
+            source: "referral",
+            label: "Referral reached L3 Producer",
+            points: 500,
+            zarValue: "50.00",
+          });
+        }
+      }
+    }
+  }
+
+  const snapshot = await buildMeSnapshot(req.user);
+  res.json(GetMeResponse.parse(snapshot));
+});
+
+export default router;

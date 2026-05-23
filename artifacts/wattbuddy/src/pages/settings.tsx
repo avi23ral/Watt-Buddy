@@ -1,0 +1,135 @@
+import { useState, useEffect } from "react";
+import { useGetMe, useCompleteOnboarding } from "@workspace/api-client-react";
+import { useAuth } from "@workspace/replit-auth-web";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Slider } from "@/components/ui/slider";
+import { Loader2, Check, X, LogOut } from "lucide-react";
+import { Province, StartingProfile } from "@workspace/api-client-react";
+import { useToast } from "@/hooks/use-toast";
+
+export default function Settings() {
+  const { data: me, isLoading, refetch } = useGetMe();
+  const { logout } = useAuth();
+  const { toast } = useToast();
+  
+  const { mutateAsync: update, isPending } = useCompleteOnboarding({
+    mutation: {
+      onSuccess: () => {
+        toast({ title: "Settings saved" });
+        refetch();
+      }
+    }
+  });
+
+  const [suburb, setSuburb] = useState("");
+  const [province, setProvince] = useState<Province>("Western Cape");
+  const [consumption, setConsumption] = useState(800);
+  const [solarKw, setSolarKw] = useState<number | "">("");
+  const [batteryKwh, setBatteryKwh] = useState<number | "">("");
+
+  useEffect(() => {
+    if (me?.household) {
+      setSuburb(me.household.suburb);
+      setProvince(me.household.province as Province);
+      setConsumption(me.household.monthlyConsumptionKwh);
+      setSolarKw(me.household.solarKw || "");
+      setBatteryKwh(me.household.batteryKwh || "");
+    }
+  }, [me]);
+
+  if (isLoading) return <div className="min-h-[50vh] flex items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
+
+  const handleSave = async () => {
+    if (!me?.capabilities) return;
+    
+    // Determine starting profile based on current capabilities to not downgrade
+    let profile: StartingProfile = "eskom_customer";
+    const c = me.capabilities;
+    if (c.dispatchable_inverter || c.vpp) profile = "solar_battery_dispatchable";
+    else if (c.battery) profile = "solar_battery";
+    else if (c.solar || c.sseg) profile = "solar";
+    else if (c.smart_meter) profile = "smart_meter";
+
+    await update({
+      data: {
+        suburb,
+        province,
+        monthlyConsumptionKwh: consumption,
+        startingProfile: profile,
+        solarKw: Number(solarKw) || 0,
+        batteryKwh: Number(batteryKwh) || 0,
+      }
+    });
+  };
+
+  return (
+    <div className="p-4 lg:p-8 max-w-2xl mx-auto space-y-8">
+      <div className="flex flex-col gap-2">
+        <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
+        <p className="text-muted-foreground">Manage your household profile.</p>
+      </div>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Household Details</CardTitle>
+          <CardDescription>Update your home setup for accurate simulation.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          <div className="space-y-2">
+            <Label>Suburb</Label>
+            <Input value={suburb} onChange={e => setSuburb(e.target.value)} />
+          </div>
+          <div className="space-y-2">
+            <Label>Province</Label>
+            <Select value={province} onValueChange={(v: Province) => setProvince(v)}>
+              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectContent>
+                {["Western Cape", "Gauteng", "KwaZulu-Natal", "Eastern Cape", "Free State", "Mpumalanga", "Limpopo", "North West", "Northern Cape"].map(p => (
+                  <SelectItem key={p} value={p}>{p}</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+          <div className="space-y-4">
+            <div className="flex justify-between"><Label>Monthly Consumption</Label><span className="text-sm">{consumption} kWh</span></div>
+            <Slider min={100} max={5000} step={50} value={[consumption]} onValueChange={v => setConsumption(v[0])} />
+          </div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="space-y-2"><Label>Solar (kW)</Label><Input type="number" value={solarKw} onChange={e => setSolarKw(Number(e.target.value))} /></div>
+            <div className="space-y-2"><Label>Battery (kWh)</Label><Input type="number" value={batteryKwh} onChange={e => setBatteryKwh(Number(e.target.value))} /></div>
+          </div>
+          <Button onClick={handleSave} disabled={isPending} className="w-full">
+            {isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null} Save Changes
+          </Button>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Capabilities Checklist</CardTitle>
+          <CardDescription>Capabilities are unlocked by verifying gates on the Ladder page.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-3">
+            {me?.capabilities && Object.entries(me.capabilities).map(([key, achieved]) => (
+              <div key={key} className="flex items-center gap-3 text-sm">
+                {achieved ? <Check className="h-5 w-5 text-accent" /> : <X className="h-5 w-5 text-muted-foreground/50" />}
+                <span className={achieved ? 'font-medium' : 'text-muted-foreground'}>{key.replace('_', ' ').toUpperCase()}</span>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
+
+      <div className="pt-8 flex justify-center">
+        <Button variant="ghost" className="text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => logout()}>
+          <LogOut className="mr-2 h-4 w-4" /> Log Out
+        </Button>
+      </div>
+    </div>
+  );
+}

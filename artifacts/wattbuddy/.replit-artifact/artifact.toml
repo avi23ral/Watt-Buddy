@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "Wattbuddy"
+version = "1.0.0"
+id = "artifacts/wattbuddy"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 23087
+
+[services.development]
+run = "pnpm --filter @workspace/wattbuddy run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/wattbuddy", "run", "build" ]
+publicDir = "artifacts/wattbuddy/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "23087"
+BASE_PATH = "/"

@@ -3,13 +3,31 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Wattbuddy API — prosumer flexibility orchestration on Eskom Homeflex.
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: Auth
+    description: Browser and mobile authentication endpoints.
+  - name: Household
+    description: Household profile, capabilities, and tier
+  - name: Gates
+    description: Capability gates (L1-L7 ladder progression)
+  - name: Simulation
+    description: Deterministic per-household energy simulation
+  - name: ValueFlow
+    description: Tri-sided value breakdown (user / GridX / Eskom)
+  - name: Points
+    description: Gamification ledger, streaks, achievements
+  - name: Referrals
+    description: Referral codes and credits
+  - name: Recommendations
+    description: AI-generated upgrade nudges
+  - name: Partners
+    description: Tier-gated partner catalogue
 paths:
   /healthz:
     get:
@@ -24,7 +42,338 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /auth/user:
+    get:
+      tags: [Auth]
+      operationId: getCurrentAuthUser
+      summary: Get the currently authenticated user
+      parameters:
+        - $ref: '#/components/parameters/AuthorizationSessionHeader'
+        - $ref: '#/components/parameters/SessionCookie'
+      responses:
+        '200':
+          description: Auth status resolved successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuthUserEnvelope'
+  /login:
+    get:
+      tags: [Auth]
+      operationId: beginBrowserLogin
+      summary: Start the browser OIDC login flow
+      parameters:
+        - name: returnTo
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '302':
+          description: Redirect to the OIDC authorization endpoint.
+  /callback:
+    get:
+      tags: [Auth]
+      operationId: handleBrowserLoginCallback
+      summary: Complete the browser OIDC login flow
+      parameters:
+        - name: code
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: state
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: iss
+          in: query
+          required: false
+          schema:
+            type: string
+            format: uri
+      responses:
+        '302':
+          description: Redirect to the returnTo path on success.
+  /logout:
+    get:
+      tags: [Auth]
+      operationId: logoutBrowserSession
+      summary: Clear the session and begin OIDC logout
+      parameters:
+        - $ref: '#/components/parameters/AuthorizationSessionHeader'
+        - $ref: '#/components/parameters/SessionCookie'
+      responses:
+        '302':
+          description: Redirect to the OIDC provider logout URL.
+  /mobile-auth/token-exchange:
+    post:
+      tags: [Auth]
+      operationId: exchangeMobileAuthorizationCode
+      summary: Exchange a mobile OIDC code for a session token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MobileTokenExchangeRequest'
+      responses:
+        '200':
+          description: Session created successfully.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MobileTokenExchangeSuccess'
+        '400':
+          description: Missing or invalid required fields.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '401':
+          description: Token did not contain usable claims.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+        '500':
+          description: Token exchange failed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+  /mobile-auth/logout:
+    post:
+      tags: [Auth]
+      operationId: logoutMobileSession
+      summary: Delete a mobile session token
+      parameters:
+        - $ref: '#/components/parameters/AuthorizationSessionHeader'
+      responses:
+        '200':
+          description: Logout processed.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LogoutSuccess'
+
+  /me:
+    get:
+      tags: [Household]
+      operationId: getMe
+      summary: Get the current user's household, capabilities, tier, and headline stats
+      responses:
+        '200':
+          description: Profile snapshot
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeSnapshot'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+
+  /onboarding:
+    post:
+      tags: [Household]
+      operationId: completeOnboarding
+      summary: Create or replace the user's household profile from the onboarding flow
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OnboardingInput'
+      responses:
+        '200':
+          description: Onboarding complete
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeSnapshot'
+        '400':
+          description: Invalid input
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+
+  /ladder:
+    get:
+      tags: [Gates]
+      operationId: getLadder
+      summary: Get the full 7-tier ladder annotated with the user's current state
+      responses:
+        '200':
+          description: Ladder state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LadderState'
+
+  /gates/{gate}/verify:
+    post:
+      tags: [Gates]
+      operationId: verifyGate
+      summary: Self-declare a capability and flip the gate immediately
+      parameters:
+        - name: gate
+          in: path
+          required: true
+          schema:
+            $ref: '#/components/schemas/GateKey'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GateVerification'
+      responses:
+        '200':
+          description: Gate flipped
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeSnapshot'
+        '400':
+          description: Invalid input or prerequisites not met
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+
+  /simulation/today:
+    get:
+      tags: [Simulation]
+      operationId: getSimulationToday
+      summary: Get the deterministic 24h energy trace for the household
+      responses:
+        '200':
+          description: 96-point trace (15-minute intervals)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SimulationDay'
+
+  /value-flow:
+    get:
+      tags: [ValueFlow]
+      operationId: getValueFlow
+      summary: Get the tri-sided monthly value breakdown for the household
+      responses:
+        '200':
+          description: Monthly value flow
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ValueFlow'
+
+  /points/summary:
+    get:
+      tags: [Points]
+      operationId: getPointsSummary
+      summary: Get total points, recent ledger entries, and active streaks
+      responses:
+        '200':
+          description: Points summary
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PointsSummary'
+
+  /recommendations:
+    get:
+      tags: [Recommendations]
+      operationId: getRecommendations
+      summary: Get the AI-generated next-tier nudge for the household
+      responses:
+        '200':
+          description: Recommendation
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Recommendation'
+
+  /referrals/me:
+    get:
+      tags: [Referrals]
+      operationId: getMyReferrals
+      summary: Get the user's referral code and credit history
+      responses:
+        '200':
+          description: Referral state
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReferralState'
+
+  /referrals/apply:
+    post:
+      tags: [Referrals]
+      operationId: applyReferralCode
+      summary: Apply someone else's referral code (during onboarding or settings)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReferralApplyInput'
+      responses:
+        '200':
+          description: Code applied
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReferralState'
+        '400':
+          description: Invalid or already-used code
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+
+  /partners/{tier}:
+    get:
+      tags: [Partners]
+      operationId: getPartnersForTier
+      summary: Get the coming-soon partner cards for a specific tier
+      parameters:
+        - name: tier
+          in: path
+          required: true
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 7
+      responses:
+        '200':
+          description: Partner list
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PartnerList'
+
 components:
+  parameters:
+    AuthorizationSessionHeader:
+      name: Authorization
+      in: header
+      required: false
+      description: Opaque session token — Bearer <sid>.
+      schema:
+        type: string
+    SessionCookie:
+      name: sid
+      in: cookie
+      required: false
+      description: Browser session cookie.
+      schema:
+        type: string
   schemas:
     HealthStatus:
       type: object
@@ -34,3 +383,554 @@ components:
       required:
         - status
 
+    AuthUser:
+      type: object
+      required: [id, email, firstName, lastName, profileImageUrl]
+      properties:
+        id:
+          type: string
+        email:
+          type: [string, 'null']
+          format: email
+        firstName:
+          type: [string, 'null']
+        lastName:
+          type: [string, 'null']
+        profileImageUrl:
+          type: [string, 'null']
+    AuthUserEnvelope:
+      type: object
+      required: [user]
+      properties:
+        user:
+          oneOf:
+            - $ref: '#/components/schemas/AuthUser'
+            - type: 'null'
+    MobileTokenExchangeRequest:
+      type: object
+      required: [code, code_verifier, redirect_uri, state]
+      properties:
+        code:
+          type: string
+          minLength: 1
+        code_verifier:
+          type: string
+          minLength: 1
+        redirect_uri:
+          type: string
+          minLength: 1
+          format: uri
+        state:
+          type: string
+          minLength: 1
+        nonce:
+          type: string
+          minLength: 1
+    MobileTokenExchangeSuccess:
+      type: object
+      required: [token]
+      properties:
+        token:
+          type: string
+    LogoutSuccess:
+      type: object
+      required: [success]
+      properties:
+        success:
+          type: boolean
+          const: true
+    ErrorEnvelope:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string
+
+    Province:
+      type: string
+      enum:
+        - Western Cape
+        - Gauteng
+        - KwaZulu-Natal
+        - Eastern Cape
+        - Free State
+        - Mpumalanga
+        - Limpopo
+        - North West
+        - Northern Cape
+
+    StartingProfile:
+      type: string
+      description: Self-declared starting position used to pre-flip the matching gates.
+      enum:
+        - new_to_eskom
+        - eskom_customer
+        - smart_meter
+        - solar
+        - solar_registered
+        - solar_battery
+        - solar_battery_dispatchable
+
+    GateKey:
+      type: string
+      enum:
+        - eskom_account
+        - smart_meter
+        - solar
+        - sseg
+        - battery
+        - dispatchable_inverter
+        - vpp
+
+    Capabilities:
+      type: object
+      required:
+        - eskom_account
+        - smart_meter
+        - solar
+        - sseg
+        - battery
+        - dispatchable_inverter
+        - vpp
+      properties:
+        eskom_account: { type: boolean }
+        smart_meter: { type: boolean }
+        solar: { type: boolean }
+        sseg: { type: boolean }
+        battery: { type: boolean }
+        dispatchable_inverter: { type: boolean }
+        vpp: { type: boolean }
+
+    Household:
+      type: object
+      required:
+        - id
+        - suburb
+        - province
+        - monthlyConsumptionKwh
+        - solarKw
+        - batteryKwh
+        - tariff
+      properties:
+        id: { type: string }
+        suburb: { type: string }
+        province: { $ref: '#/components/schemas/Province' }
+        monthlyConsumptionKwh: { type: number }
+        solarKw: { type: number, description: Installed PV capacity in kW peak }
+        batteryKwh: { type: number, description: Usable battery storage in kWh }
+        tariff:
+          type: string
+          enum: [homeflex]
+
+    MeSnapshot:
+      type: object
+      required:
+        - user
+        - tier
+        - tierLabel
+        - capabilities
+        - nextGate
+        - headline
+      properties:
+        user:
+          $ref: '#/components/schemas/AuthUser'
+        household:
+          oneOf:
+            - $ref: '#/components/schemas/Household'
+            - type: 'null'
+        tier:
+          type: integer
+          minimum: 1
+          maximum: 7
+        tierLabel:
+          type: string
+          description: Human label like "L3 Producer"
+        capabilities:
+          $ref: '#/components/schemas/Capabilities'
+        nextGate:
+          oneOf:
+            - $ref: '#/components/schemas/GateKey'
+            - type: 'null'
+        headline:
+          $ref: '#/components/schemas/Headline'
+
+    Headline:
+      type: object
+      required:
+        - monthlySavingsZar
+        - monthlyGridxRevenueZar
+        - monthlyEskomAvoidedCostZar
+        - lifetimeKwhExported
+        - lifetimePoints
+      properties:
+        monthlySavingsZar: { type: number }
+        monthlyGridxRevenueZar: { type: number }
+        monthlyEskomAvoidedCostZar: { type: number }
+        lifetimeKwhExported: { type: number }
+        lifetimePoints: { type: integer }
+
+    OnboardingInput:
+      type: object
+      required:
+        - suburb
+        - province
+        - monthlyConsumptionKwh
+        - startingProfile
+      properties:
+        suburb:
+          type: string
+          minLength: 1
+          maxLength: 100
+        province:
+          $ref: '#/components/schemas/Province'
+        monthlyConsumptionKwh:
+          type: number
+          minimum: 100
+          maximum: 5000
+        startingProfile:
+          $ref: '#/components/schemas/StartingProfile'
+        solarKw:
+          type: number
+          minimum: 0
+          maximum: 50
+        batteryKwh:
+          type: number
+          minimum: 0
+          maximum: 100
+        referralCode:
+          type: [string, 'null']
+          description: Optional referral code from another user
+
+    GateVerification:
+      type: object
+      description: Polymorphic verification payload. Required fields vary per gate but all are optional in the schema; the server validates the relevant subset.
+      properties:
+        meterNumber: { type: string }
+        accountNumber: { type: string }
+        installDate: { type: string, format: date }
+        solarKw: { type: number, minimum: 0, maximum: 50 }
+        batteryKwh: { type: number, minimum: 0, maximum: 100 }
+        inverterMake: { type: string }
+        inverterModel: { type: string }
+        sseGReference: { type: string }
+        vppConsent: { type: boolean }
+
+    LadderTier:
+      type: object
+      required:
+        - tier
+        - key
+        - label
+        - description
+        - gate
+        - achieved
+        - isCurrent
+        - revenueMechanic
+        - estMonthlyValueZar
+      properties:
+        tier:
+          type: integer
+          minimum: 1
+          maximum: 7
+        key:
+          type: string
+          enum: [joiner, connected, producer, registered, storer, dispatchable, grid_hero]
+        label:
+          type: string
+        description:
+          type: string
+        gate:
+          $ref: '#/components/schemas/GateKey'
+        achieved:
+          type: boolean
+        isCurrent:
+          type: boolean
+        revenueMechanic:
+          type: string
+          description: Short label of how money is made at this tier
+        estMonthlyValueZar:
+          type: number
+          description: Estimated household-side monthly value at this tier
+        partnerHint:
+          type: [string, 'null']
+          description: One-line partner category that unlocks the next gate
+
+    LadderState:
+      type: object
+      required: [currentTier, tiers]
+      properties:
+        currentTier:
+          type: integer
+        tiers:
+          type: array
+          items:
+            $ref: '#/components/schemas/LadderTier'
+
+    SimulationInterval:
+      type: object
+      required:
+        - timestamp
+        - solarKw
+        - consumptionKw
+        - batterySoc
+        - gridImportKw
+        - gridExportKw
+        - tariffRateZarPerKwh
+        - touWindow
+        - dispatchActive
+      properties:
+        timestamp:
+          type: string
+          format: date-time
+        solarKw: { type: number }
+        consumptionKw: { type: number }
+        batterySoc:
+          type: number
+          description: Battery state of charge 0-1
+        gridImportKw: { type: number }
+        gridExportKw: { type: number }
+        tariffRateZarPerKwh: { type: number }
+        touWindow:
+          type: string
+          enum: [peak, standard, off_peak]
+        dispatchActive: { type: boolean }
+
+    SimulationDay:
+      type: object
+      required:
+        - date
+        - intervals
+        - totals
+      properties:
+        date:
+          type: string
+          format: date
+        intervals:
+          type: array
+          items:
+            $ref: '#/components/schemas/SimulationInterval'
+        totals:
+          $ref: '#/components/schemas/SimulationTotals'
+
+    SimulationTotals:
+      type: object
+      required:
+        - solarKwh
+        - consumptionKwh
+        - gridImportKwh
+        - gridExportKwh
+        - selfConsumptionKwh
+        - dispatchedKwh
+        - dailyBillZar
+        - dailySavingsZar
+      properties:
+        solarKwh: { type: number }
+        consumptionKwh: { type: number }
+        gridImportKwh: { type: number }
+        gridExportKwh: { type: number }
+        selfConsumptionKwh: { type: number }
+        dispatchedKwh: { type: number }
+        dailyBillZar: { type: number }
+        dailySavingsZar: { type: number }
+
+    ValueFlow:
+      type: object
+      required:
+        - tier
+        - household
+        - gridx
+        - eskom
+        - assumptions
+      properties:
+        tier:
+          type: integer
+        household:
+          $ref: '#/components/schemas/ValueFlowSide'
+        gridx:
+          $ref: '#/components/schemas/ValueFlowSide'
+        eskom:
+          $ref: '#/components/schemas/ValueFlowSide'
+        assumptions:
+          type: array
+          items:
+            type: string
+
+    ValueFlowSide:
+      type: object
+      required:
+        - actor
+        - monthlyZar
+        - lines
+      properties:
+        actor:
+          type: string
+        monthlyZar:
+          type: number
+          description: Net monthly value to this actor in ZAR (positive = gain)
+        lines:
+          type: array
+          items:
+            $ref: '#/components/schemas/ValueFlowLine'
+
+    ValueFlowLine:
+      type: object
+      required: [label, zar]
+      properties:
+        label: { type: string }
+        zar: { type: number }
+        kind:
+          type: string
+          enum: [revenue, cost, savings]
+
+    PointsSummary:
+      type: object
+      required:
+        - totalPoints
+        - thisMonthPoints
+        - bySource
+        - streaks
+        - recentEvents
+      properties:
+        totalPoints: { type: integer }
+        thisMonthPoints: { type: integer }
+        bySource:
+          type: array
+          items:
+            $ref: '#/components/schemas/PointsBySource'
+        streaks:
+          type: array
+          items:
+            $ref: '#/components/schemas/Streak'
+        recentEvents:
+          type: array
+          items:
+            $ref: '#/components/schemas/PointsEvent'
+
+    PointsBySource:
+      type: object
+      required: [source, points]
+      properties:
+        source:
+          type: string
+          enum: [export, peak_shift, dispatch, referral, gate_unlock, achievement]
+        points:
+          type: integer
+
+    Streak:
+      type: object
+      required: [kind, current, longest]
+      properties:
+        kind:
+          type: string
+          enum: [export_days, peak_avoid_days, dispatch_days]
+        current: { type: integer }
+        longest: { type: integer }
+
+    PointsEvent:
+      type: object
+      required: [id, occurredAt, source, points, label]
+      properties:
+        id: { type: string }
+        occurredAt: { type: string, format: date-time }
+        source:
+          type: string
+          enum: [export, peak_shift, dispatch, referral, gate_unlock, achievement]
+        points: { type: integer }
+        label: { type: string }
+        kwh:
+          type: [number, 'null']
+        zarValue:
+          type: [number, 'null']
+
+    Recommendation:
+      type: object
+      required:
+        - id
+        - targetGate
+        - headline
+        - body
+        - estMonthlyUpliftZar
+        - estPaybackMonths
+        - generatedAt
+      properties:
+        id: { type: string }
+        targetGate:
+          $ref: '#/components/schemas/GateKey'
+        headline: { type: string }
+        body: { type: string }
+        estMonthlyUpliftZar: { type: number }
+        estPaybackMonths:
+          type: [number, 'null']
+        generatedAt: { type: string, format: date-time }
+        cached: { type: boolean }
+
+    ReferralState:
+      type: object
+      required:
+        - code
+        - totalReferred
+        - totalCreditedZar
+        - totalPoints
+        - referredBy
+        - referrals
+      properties:
+        code:
+          type: string
+          description: This user's shareable referral code
+        totalReferred: { type: integer }
+        totalCreditedZar: { type: number }
+        totalPoints: { type: integer }
+        referredBy:
+          type: [string, 'null']
+          description: The code this user signed up with, if any
+        referrals:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReferralEntry'
+
+    ReferralEntry:
+      type: object
+      required: [id, referredAt, status, displayName]
+      properties:
+        id: { type: string }
+        referredAt: { type: string, format: date-time }
+        status:
+          type: string
+          enum: [pending, credited]
+        displayName: { type: string }
+        creditedZar:
+          type: [number, 'null']
+        creditedAt:
+          type: [string, 'null']
+          format: date-time
+
+    ReferralApplyInput:
+      type: object
+      required: [code]
+      properties:
+        code:
+          type: string
+          minLength: 4
+          maxLength: 16
+
+    Partner:
+      type: object
+      required: [id, name, category, blurb, ctaLabel]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        category: { type: string }
+        blurb: { type: string }
+        ctaLabel: { type: string }
+        commissionHint:
+          type: [string, 'null']
+
+    PartnerList:
+      type: object
+      required: [tier, partners]
+      properties:
+        tier: { type: integer }
+        partners:
+          type: array
+          items:
+            $ref: '#/components/schemas/Partner'
