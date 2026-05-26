@@ -145,18 +145,8 @@
     font-feature-settings: "cv11", "ss01", "tnum";
   }
 
-  /* Type discipline: 400 for body, 500 for emphasis and headers. Never 600 or 700.
-     We cap heavier weights at 500 so existing `font-bold` / `font-semibold` usages
-     don't break the system. */
-  .font-bold,
-  .font-semibold,
-  .font-extrabold,
-  .font-black {
-    font-weight: 500;
-  }
-
   /* Tabler-equivalent stroke weight for Lucide icons */
   svg.lucide {
-    stroke-width: 1.5;
+    stroke-width: 1.75;
   }
 }
