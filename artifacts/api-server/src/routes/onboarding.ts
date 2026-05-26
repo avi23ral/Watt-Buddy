@@ -188,6 +188,11 @@ router.delete("/onboarding", async (req, res) => {
   // Cascade deletes wipe capabilities, gate_events, points_ledger, streaks,
   // and recommendations via FK ON DELETE CASCADE.
   await db.delete(householdsTable).where(eq(householdsTable.userId, req.user.id));
+  // referralCodes and referrals reference usersTable (not householdsTable), so
+  // they don't cascade — wipe them explicitly so a fresh code is generated on
+  // re-onboarding instead of leaving the user "half-reset".
+  await db.delete(referralsTable).where(eq(referralsTable.referredUserId, req.user.id));
+  await db.delete(referralCodesTable).where(eq(referralCodesTable.userId, req.user.id));
   res.status(204).end();
 });
 

@@ -36,7 +36,7 @@ export function buildValueFlow(opts: {
     { label: "Self-consumption savings", zar: round(monthlySavings * 0.7), kind: "savings" },
     {
       label: "Export credits (Homeflex)",
-      zar: round(monthlyExportKwh * 0.9 - monthlyDispatchKwh * 0.9),
+      zar: Math.max(0, round(monthlyExportKwh * 0.9 - monthlyDispatchKwh * 0.9)),
       kind: "savings",
     },
     ...(caps.dispatchable_inverter

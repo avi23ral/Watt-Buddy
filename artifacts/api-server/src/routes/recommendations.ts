@@ -199,18 +199,23 @@ router.get("/recommendations", async (req, res) => {
     })
     .returning();
 
-  res.json(
-    GetRecommendationsResponse.parse({
-      id: saved!.id,
-      targetGate: target,
-      headline,
-      body,
-      estMonthlyUpliftZar: upliftZar,
-      estPaybackMonths: payback,
-      generatedAt: saved!.generatedAt.toISOString(),
-      cached: false,
-    }),
-  );
+  const payload = {
+    id: saved!.id,
+    targetGate: target,
+    headline,
+    body,
+    estMonthlyUpliftZar: upliftZar,
+    estPaybackMonths: payback,
+    generatedAt: saved!.generatedAt.toISOString(),
+    cached: false,
+  };
+  const validated = GetRecommendationsResponse.safeParse(payload);
+  if (!validated.success) {
+    req.log.error({ err: validated.error, payload }, "recommendation-schema-mismatch");
+    res.json(payload);
+    return;
+  }
+  res.json(validated.data);
 });
 
 export default router;
