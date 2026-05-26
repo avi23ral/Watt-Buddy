@@ -134,36 +134,54 @@ export default function Ladder() {
 
         return (
           <>
-            <div className="flex flex-col gap-2">
-              <h1 className="text-3xl font-bold tracking-tight">Your progress</h1>
-              <p className="text-muted-foreground">Complete each step to earn more from your solar.</p>
-            </div>
-
-            <Card className="border-primary/20 bg-gradient-to-br from-primary/5 to-accent/5">
-              <CardContent className="p-6 space-y-4">
-                <div className="flex flex-wrap items-end justify-between gap-3">
-                  <div>
-                    <div className="text-sm text-muted-foreground">Step {completed} of {total} complete</div>
-                    {current ? (
-                      <div className="text-xl font-semibold mt-1">Next up: {current.label}</div>
-                    ) : (
-                      <div className="text-xl font-semibold mt-1">All steps complete</div>
-                    )}
+            {(() => {
+              const lastDone = [...tiers].reverse().find(t => t.achieved);
+              const nowEarning = lastDone?.estMonthlyValueZar ?? 0;
+              const unlockMore = current ? Math.max(0, current.estMonthlyValueZar - nowEarning) : 0;
+              return (
+                <>
+                  <div className="flex flex-col gap-2">
+                    <h1 className="text-3xl font-bold tracking-tight">Your earning power</h1>
+                    <p className="text-muted-foreground">Every step adds real money to your monthly total.</p>
                   </div>
-                  {current && !current.achieved && (
-                    <Button size="lg" onClick={() => setVerifyingGate(current.gate as GateKey)}>
-                      Start this step
-                    </Button>
-                  )}
-                </div>
-                <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
-                  <div
-                    className="h-full bg-primary transition-all duration-500"
-                    style={{ width: `${progressPct}%` }}
-                  />
-                </div>
-              </CardContent>
-            </Card>
+
+                  <Card className="border-l-4 border-l-accent bg-gradient-to-br from-accent/5 to-transparent">
+                    <CardContent className="p-6 space-y-5">
+                      <div className="flex flex-wrap items-end justify-between gap-3">
+                        <div>
+                          <div className="text-xs uppercase tracking-wide text-muted-foreground">Currently earning</div>
+                          <div className="text-3xl font-bold tabular-nums mt-1">{formatZar(nowEarning)}<span className="text-base font-normal text-muted-foreground">/mo</span></div>
+                        </div>
+                        {current && unlockMore > 0 && (
+                          <div className="text-right">
+                            <div className="text-xs uppercase tracking-wide text-muted-foreground">Unlock with next step</div>
+                            <div className="text-xl font-semibold text-accent tabular-nums mt-1">+{formatZar(unlockMore)}<span className="text-sm font-normal text-muted-foreground">/mo</span></div>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="flex gap-1.5">
+                        {tiers.map((t, i) => (
+                          <div
+                            key={i}
+                            className={`h-2 flex-1 rounded-full ${t.achieved ? "bg-accent" : t.isCurrent ? "bg-primary" : "bg-muted"}`}
+                          />
+                        ))}
+                      </div>
+
+                      {current ? (
+                        <Button size="lg" className="w-full" onClick={() => setVerifyingGate(current.gate as GateKey)}>
+                          Start: {current.label}
+                        </Button>
+                      ) : (
+                        <div className="text-sm text-center text-muted-foreground">You're at the top of the ladder — Grid Hero.</div>
+                      )}
+                      <div className="text-xs text-center text-muted-foreground">Step {completed} of {total} complete · {progressPct}%</div>
+                    </CardContent>
+                  </Card>
+                </>
+              );
+            })()}
 
             <ol className="space-y-3">
               {tiers.map((tier, idx) => {

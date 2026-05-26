@@ -14,8 +14,8 @@ export default function Points() {
   return (
     <div className="p-4 lg:p-8 max-w-5xl mx-auto space-y-8">
       <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-tight">Points & Streaks</h1>
-        <p className="text-muted-foreground">Earn points for contributing to the grid.</p>
+        <h1 className="text-3xl font-bold tracking-tight">Activity</h1>
+        <p className="text-muted-foreground">A quiet log of your contribution to the grid.</p>
       </div>
 
       <div className="grid grid-cols-2 gap-4">
@@ -31,14 +31,25 @@ export default function Points() {
 
       <div className="grid gap-4 md:grid-cols-3">
         {data.streaks.map(s => (
-          <Card key={s.kind} className={s.current > 0 ? "border-primary/50 bg-primary/5" : ""}>
-            <CardHeader className="pb-2"><CardTitle className="text-sm capitalize">{s.kind.replace(/_/g, ' ')}</CardTitle></CardHeader>
-            <CardContent className="flex justify-between items-end">
-              <div className="text-2xl font-bold flex items-center gap-2">
-                {s.current > 0 && <span className="text-orange-500">🔥</span>}
-                {s.current}
+          <Card key={s.kind}>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm capitalize text-muted-foreground font-normal">
+                {s.kind.replace(/_/g, ' ')}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <div className="flex justify-between items-baseline">
+                <div className="text-2xl font-semibold tabular-nums">{s.current}<span className="text-sm text-muted-foreground ml-1">days</span></div>
+                <div className="text-xs text-muted-foreground">Best: {s.longest}</div>
               </div>
-              <div className="text-xs text-muted-foreground">Best: {s.longest}</div>
+              <div className="flex gap-1">
+                {Array.from({ length: 14 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className={`h-1.5 flex-1 rounded-full ${i < Math.min(s.current, 14) ? "bg-accent" : "bg-muted"}`}
+                  />
+                ))}
+              </div>
             </CardContent>
           </Card>
         ))}

@@ -1,195 +1,197 @@
-import { useState, useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
-import { useGetMe, useGetSimulationToday, useGetRecommendations, useGetPointsSummary } from "@workspace/api-client-react";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { formatZar, formatKwh, formatKw, formatPercent } from "@/lib/format";
-import { AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine, ComposedChart, Line } from "recharts";
+import { useGetMe, useGetSimulationToday, useGetRecommendations } from "@workspace/api-client-react";
+import { Card, CardContent } from "@/components/ui/card";
+import { formatZar } from "@/lib/format";
 import { Button } from "@/components/ui/button";
-import { Slider } from "@/components/ui/slider";
-import { Play, Pause, ChevronRight, Loader2, ArrowRight } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
+import { ArrowRight, ArrowUpRight, Loader2, LineChart, Users, Zap } from "lucide-react";
+
+const GATE_LABELS: Record<string, string> = {
+  eskom_account: "Connect your Eskom account",
+  smart_meter: "Add your smart meter",
+  solar: "Register your solar",
+  sseg: "File your SSEG paperwork",
+  battery: "Add your battery",
+  dispatchable_inverter: "Add your inverter details",
+  vpp: "Join the Wattbuddy VPP",
+};
 
 export default function Home() {
   const { data: me, isLoading: meLoading } = useGetMe();
   const { data: simulation, isLoading: simLoading } = useGetSimulationToday();
-  const { data: recommendations } = useGetRecommendations();
-  const { data: pointsSummary } = useGetPointsSummary();
+  const { data: recommendation } = useGetRecommendations();
 
-  const [scrubIndex, setScrubIndex] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(false);
+  const monthlyZar = me?.headline.monthlySavingsZar ?? 0;
+  const tier = me?.tier ?? 1;
+  const totalTiers = 7;
+  const tierLabel = me?.tierLabel ?? "";
 
-  useEffect(() => {
-    let interval: NodeJS.Timeout;
-    if (isPlaying && simulation?.intervals?.length) {
-      interval = setInterval(() => {
-        setScrubIndex((prev) => (prev + 1) % simulation.intervals.length);
-      }, 200);
+  const { todayZar, projectedZar } = useMemo(() => {
+    if (!simulation?.intervals?.length) return { todayZar: 0, projectedZar: 0 };
+    const now = new Date();
+    let earnedSoFar = 0;
+    let fullDay = 0;
+    for (const i of simulation.intervals) {
+      const exportZar = i.gridExportKw * 0.25 * i.tariffRateZarPerKwh;
+      const selfConsumedKw = Math.max(0, i.consumptionKw - i.gridImportKw);
+      const savingsZar = selfConsumedKw * 0.25 * i.tariffRateZarPerKwh;
+      const v = exportZar + savingsZar;
+      fullDay += v;
+      if (new Date(i.timestamp) <= now) earnedSoFar += v;
     }
-    return () => clearInterval(interval);
-  }, [isPlaying, simulation]);
+    return { todayZar: earnedSoFar, projectedZar: fullDay * 30 };
+  }, [simulation]);
+
+  const animatedMonthly = useCountUp(monthlyZar);
 
   if (meLoading || simLoading) {
-    return <div className="min-h-[50vh] flex items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
+    return (
+      <div className="min-h-[50vh] flex items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+      </div>
+    );
   }
 
-  const activeInterval = simulation?.intervals[scrubIndex];
+  const onTrackZar = Math.max(monthlyZar, Math.round(projectedZar));
+  const firstName = me?.user.firstName ?? "there";
+  const greeting = pickGreeting();
 
-  const WINDOW_INTERVALS = 8;
-  const totalIntervals = simulation?.intervals.length ?? 0;
-  const windowStart = totalIntervals
-    ? Math.min(
-        Math.max(0, scrubIndex - Math.floor(WINDOW_INTERVALS / 2)),
-        Math.max(0, totalIntervals - WINDOW_INTERVALS),
-      )
-    : 0;
-  const windowEnd = Math.min(totalIntervals, windowStart + WINDOW_INTERVALS);
-  const visibleIntervals = simulation?.intervals.slice(windowStart, windowEnd) ?? [];
-  const windowLabel = visibleIntervals.length
-    ? `${new Date(visibleIntervals[0]!.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} – ${new Date(visibleIntervals[visibleIntervals.length - 1]!.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
-    : "";
+  const nextMoveLabel = recommendation?.targetGate ? GATE_LABELS[recommendation.targetGate] ?? recommendation.headline : null;
+  const nextMoveUplift = recommendation?.estMonthlyUpliftZar ?? 0;
 
   return (
-    <div className="p-4 lg:p-8 max-w-7xl mx-auto space-y-8">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-tight">Overview</h1>
-        <p className="text-muted-foreground">Your 24h energy simulation and value flow.</p>
+    <div className="p-4 lg:p-8 max-w-3xl mx-auto space-y-6">
+      <div className="space-y-1">
+        <div className="text-sm text-muted-foreground">{greeting}, {firstName}</div>
+        <div className="text-xs text-muted-foreground">{me?.household?.suburb ?? "Your home"}{me?.household?.province ? `, ${me.household.province}` : ""}</div>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Live Energy Simulation</CardTitle>
-          <CardDescription>
-            Daily forecast based on weather and your tariff. Showing a 2-hour window
-            {windowLabel ? ` (${windowLabel})` : ""}.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-6">
-          <div className="h-[300px] w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={visibleIntervals} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
-                <XAxis 
-                  dataKey="timestamp" 
-                  tickFormatter={(val) => new Date(val).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} 
-                  tick={{ fontSize: 12 }} 
-                  stroke="hsl(var(--muted-foreground))"
-                  interval="preserveStartEnd"
-                  minTickGap={20}
-                />
-                <YAxis yAxisId="power" tick={{ fontSize: 12 }} stroke="hsl(var(--muted-foreground))" />
-                <YAxis yAxisId="soc" orientation="right" tickFormatter={(v) => `${(v * 100).toFixed(0)}%`} tick={{ fontSize: 12 }} stroke="hsl(var(--muted-foreground))" />
-                
-                <Area yAxisId="power" type="monotone" dataKey="consumptionKw" stackId="1" stroke="hsl(var(--secondary))" fill="hsl(var(--secondary))" fillOpacity={0.3} />
-                <Area yAxisId="power" type="monotone" dataKey="solarKw" stackId="2" stroke="hsl(var(--primary))" fill="hsl(var(--primary))" fillOpacity={0.5} />
-                <Line yAxisId="soc" type="monotone" dataKey="batterySoc" stroke="hsl(var(--accent))" strokeWidth={2} dot={false} />
-                
-                {activeInterval && (
-                  <ReferenceLine yAxisId="power" x={activeInterval.timestamp} stroke="hsl(var(--foreground))" strokeDasharray="3 3" />
-                )}
-              </ComposedChart>
-            </ResponsiveContainer>
+      <section className="text-center py-6">
+        <div className="text-sm text-muted-foreground uppercase tracking-wide">Earned this month</div>
+        <div className="text-6xl lg:text-7xl font-bold tracking-tight tabular-nums mt-2">
+          {formatZar(animatedMonthly)}
+        </div>
+        {todayZar > 0 && (
+          <div className="mt-3 inline-flex items-center gap-2 bg-accent/10 text-accent rounded-full px-3 py-1.5 text-sm font-medium">
+            <ArrowUpRight className="h-3.5 w-3.5" />
+            {formatZar(todayZar)} today · on track for {formatZar(onTrackZar)}
           </div>
+        )}
+      </section>
 
-          <div className="flex flex-col md:flex-row gap-6 items-start md:items-center">
-            <div className="flex-1 flex items-center gap-4 w-full">
-              <Button variant="outline" size="icon" onClick={() => setIsPlaying(!isPlaying)} className="shrink-0">
-                {isPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-              </Button>
-              <Slider 
-                value={[scrubIndex]} 
-                max={Math.max(0, totalIntervals - 1)} 
-                step={1} 
-                onValueChange={(v) => { setScrubIndex(v[0]); setIsPlaying(false); }} 
-                className="flex-1"
-              />
+      {recommendation && nextMoveLabel && (
+        <Card className="border-l-4 border-l-primary bg-primary/[0.03]">
+          <CardContent className="p-5 space-y-4">
+            <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-primary">
+              <Zap className="h-3.5 w-3.5" />
+              Your next move
             </div>
-            
-            {activeInterval && (
-              <div className="flex flex-wrap gap-3 text-sm shrink-0 bg-muted/30 p-3 rounded-lg border border-border">
-                <div className="font-mono font-medium">{new Date(activeInterval.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
-                <div className="flex items-center gap-1 text-primary"><span className="w-2 h-2 rounded-full bg-primary" /> {formatKw(activeInterval.solarKw)}</div>
-                <div className="flex items-center gap-1 text-secondary"><span className="w-2 h-2 rounded-full bg-secondary" /> {formatKw(activeInterval.consumptionKw)}</div>
-                <div className="flex items-center gap-1 text-accent"><span className="w-2 h-2 rounded-full bg-accent" /> {formatPercent(activeInterval.batterySoc)}</div>
-                <Badge variant="outline" className={
-                  activeInterval.touWindow === 'peak' ? 'border-destructive text-destructive' :
-                  activeInterval.touWindow === 'standard' ? 'border-amber-500 text-amber-500' :
-                  'border-accent text-accent'
-                }>
-                  {activeInterval.touWindow}
-                </Badge>
-                {activeInterval.dispatchActive && <Badge className="bg-accent text-accent-foreground">Dispatch Active</Badge>}
-              </div>
-            )}
+            <div className="space-y-2">
+              <h2 className="text-xl font-semibold">{nextMoveLabel}</h2>
+              <p className="text-sm text-muted-foreground">{recommendation.body}</p>
+              {nextMoveUplift > 0 && (
+                <div className="text-sm font-medium text-accent">
+                  Unlocks {formatZar(nextMoveUplift)}/mo extra
+                </div>
+              )}
+            </div>
+            <Button asChild className="w-full" size="lg">
+              <Link href="/ladder">
+                Start now <ArrowRight className="ml-2 h-4 w-4" />
+              </Link>
+            </Button>
+          </CardContent>
+        </Card>
+      )}
+
+      <Card>
+        <CardContent className="p-5 space-y-3">
+          <div className="flex items-baseline justify-between">
+            <h3 className="font-semibold">Your earning power</h3>
+            <span className="text-sm text-muted-foreground">Level {tier} of {totalTiers}</span>
+          </div>
+          <div className="flex gap-1.5">
+            {Array.from({ length: totalTiers }).map((_, i) => (
+              <div
+                key={i}
+                className={`h-1.5 flex-1 rounded-full ${i < tier ? "bg-accent" : "bg-muted"}`}
+              />
+            ))}
+          </div>
+          <div className="flex items-center justify-between gap-4 pt-2">
+            <div>
+              <div className="text-[11px] uppercase tracking-wide text-muted-foreground">Now earning</div>
+              <div className="font-semibold tabular-nums">{formatZar(monthlyZar)}/mo</div>
+              {tierLabel && <div className="text-xs text-muted-foreground mt-0.5">{tierLabel}</div>}
+            </div>
+            <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0" />
+            <div className="text-right">
+              <div className="text-[11px] uppercase tracking-wide text-muted-foreground">At Grid Hero</div>
+              <div className="font-semibold tabular-nums text-accent">{formatZar(Math.max(monthlyZar * 2.5, 2180))}/mo</div>
+              <Link href="/ladder" className="text-xs text-primary hover:underline mt-0.5 inline-block">View ladder →</Link>
+            </div>
           </div>
         </CardContent>
       </Card>
 
-      {me && (
-        <div className="grid gap-4 md:grid-cols-3">
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">You save</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold text-secondary">{formatZar(me.headline.monthlySavingsZar)}</div>
-              <Link href="/value-flow" className="text-xs text-muted-foreground flex items-center mt-2 hover:text-foreground">View details <ChevronRight className="h-3 w-3 ml-1" /></Link>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Wattbuddy earns</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold text-primary">{formatZar(me.headline.monthlyGridxRevenueZar)}</div>
-              <Link href="/value-flow" className="text-xs text-muted-foreground flex items-center mt-2 hover:text-foreground">View details <ChevronRight className="h-3 w-3 ml-1" /></Link>
-            </CardContent>
-          </Card>
-          <Card>
-            <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium text-muted-foreground">Eskom avoids</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="text-3xl font-bold">{formatZar(me.headline.monthlyEskomAvoidedCostZar)}</div>
-              <Link href="/value-flow" className="text-xs text-muted-foreground flex items-center mt-2 hover:text-foreground">View details <ChevronRight className="h-3 w-3 ml-1" /></Link>
-            </CardContent>
-          </Card>
-        </div>
-      )}
-
-      {recommendations && (
-        <Card className="bg-gradient-to-br from-primary/5 to-accent/5 border-primary/20">
-          <CardContent className="p-6 flex flex-col md:flex-row gap-6 items-center justify-between">
-            <div className="space-y-2">
-              <h3 className="font-semibold text-lg">{recommendations.headline}</h3>
-              <p className="text-muted-foreground">{recommendations.body}</p>
-              <div className="text-sm font-medium text-primary">Est. uplift {formatZar(recommendations.estMonthlyUpliftZar)}/mo</div>
-            </div>
-            <Button asChild className="shrink-0">
-              <Link href="/ladder">Verify {recommendations.targetGate} <ArrowRight className="ml-2 h-4 w-4" /></Link>
-            </Button>
-          </CardContent>
-        </Card>
-      )}
-
-      {pointsSummary && (
-        <Card>
-          <CardContent className="p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-4">
-              <div className="text-2xl font-bold">{pointsSummary.totalPoints.toLocaleString()} <span className="text-sm font-normal text-muted-foreground">pts</span></div>
-              <div className="flex gap-2">
-                {pointsSummary.streaks.map(s => (
-                  <Badge key={s.kind} variant="secondary" className="flex items-center gap-1">
-                    {s.current > 0 ? "🔥" : ""} {s.current}d {s.kind.replace('_', ' ')}
-                  </Badge>
-                ))}
-              </div>
-            </div>
-            <Button variant="ghost" size="sm" asChild>
-              <Link href="/points">View Points <ChevronRight className="ml-1 h-4 w-4" /></Link>
-            </Button>
-          </CardContent>
-        </Card>
-      )}
+      <div className="grid gap-2">
+        <QuickLink href="/value-flow" icon={LineChart} title="Today's solar curve" sub="See your live energy and pricing" />
+        <QuickLink href="/referrals" icon={Users} title="Refer a friend" sub="Earn R200 when they reach Level 3" />
+      </div>
     </div>
   );
+}
+
+function QuickLink({
+  href,
+  icon: Icon,
+  title,
+  sub,
+}: {
+  href: string;
+  icon: React.ComponentType<{ className?: string }>;
+  title: string;
+  sub: string;
+}) {
+  return (
+    <Link href={href}>
+      <Card className="cursor-pointer hover:bg-muted/30 transition-colors">
+        <CardContent className="p-4 flex items-center gap-3">
+          <div className="h-9 w-9 rounded-lg bg-muted flex items-center justify-center shrink-0">
+            <Icon className="h-4 w-4 text-muted-foreground" />
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="font-medium text-sm">{title}</div>
+            <div className="text-xs text-muted-foreground">{sub}</div>
+          </div>
+          <ArrowRight className="h-4 w-4 text-muted-foreground" />
+        </CardContent>
+      </Card>
+    </Link>
+  );
+}
+
+function useCountUp(target: number, duration = 900) {
+  const [value, setValue] = useState(target);
+  useEffect(() => {
+    const start = performance.now();
+    const from = 0;
+    let raf = 0;
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      setValue(Math.round(from + (target - from) * eased));
+      if (t < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target, duration]);
+  return value;
+}
+
+function pickGreeting() {
+  const h = new Date().getHours();
+  if (h < 12) return "Good morning";
+  if (h < 18) return "Good afternoon";
+  return "Good evening";
 }
