@@ -18,7 +18,7 @@ export default function Login() {
           <div className="h-10 w-10 rounded-full bg-primary flex items-center justify-center shadow-sm">
             <Zap className="h-5 w-5 text-white fill-white" />
           </div>
-          <span className="text-2xl font-bold tracking-tight text-foreground">wattbuddy</span>
+          <span className="text-2xl font-bold tracking-tight text-foreground">SunPay</span>
         </div>
         <Button variant="ghost" onClick={() => login()} className="hidden sm:inline-flex">
           Sign in
@@ -40,7 +40,7 @@ export default function Login() {
             </h1>
 
             <p className="text-lg lg:text-xl text-muted-foreground leading-relaxed max-w-lg">
-              Wattbuddy shows you exactly what your home is earning every month — from the sun on your roof to credits on your bill. No solar yet? We help you get there.
+              SunPay shows you exactly what your home is earning every month — from the sun on your roof to credits on your bill. No solar yet? We help you get there.
             </p>
 
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 pt-2">
@@ -65,7 +65,7 @@ export default function Login() {
 
       <footer className="border-t border-border/60">
         <div className="max-w-6xl mx-auto px-6 lg:px-12 py-4 flex flex-col sm:flex-row gap-2 justify-between text-xs text-muted-foreground">
-          <span>© Wattbuddy — paying South African homes for their solar.</span>
+          <span>© SunPay — paying South African homes for their solar.</span>
           <span>Pricing transparency · Built on Eskom Homeflex tariff</span>
         </div>
       </footer>
@@ -108,7 +108,7 @@ function CashHero() {
 
       <div className="relative bg-card border border-border rounded-3xl p-8 shadow-2xl shadow-primary/5">
         <div className="flex items-center justify-between text-sm text-muted-foreground">
-          <span>A real Wattbuddy household this month</span>
+          <span>A real SunPay household this month</span>
           <span className="flex items-center gap-1 text-accent font-medium">
             <ArrowUpRight className="h-3.5 w-3.5" /> +18%
           </span>

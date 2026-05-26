@@ -349,7 +349,7 @@ export default function Ladder() {
                 <FormField control={form.control} name="vppConsent" render={({ field }) => (
                   <FormItem className="flex items-center gap-2 space-y-0 pt-4">
                     <FormControl><Checkbox checked={field.value} onCheckedChange={field.onChange} /></FormControl>
-                    <FormLabel>I consent to enrolling my battery in the Wattbuddy VPP</FormLabel>
+                    <FormLabel>I consent to enrolling my battery in the SunPay VPP</FormLabel>
                   </FormItem>
                 )} />
               )}

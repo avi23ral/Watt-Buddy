@@ -20,7 +20,7 @@ export default function Referrals() {
   if (isLoading) return <div className="min-h-[50vh] flex items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
   if (!data) return null;
 
-  const shareText = `Join me on Wattbuddy — turn your solar into rand. Use my code ${data.code} when you sign up. https://wattbuddy.replit.app`;
+  const shareText = `Join me on SunPay — turn your solar into a salary. Use my code ${data.code} when you sign up.`;
 
   const copyToClipboard = () => {
     navigator.clipboard.writeText(data.code);

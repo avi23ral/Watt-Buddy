@@ -26,7 +26,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           <SidebarHeader className="p-4">
             <div className="flex items-center gap-2 font-bold text-xl text-primary">
               <Zap className="h-6 w-6" />
-              Wattbuddy
+              SunPay
             </div>
           </SidebarHeader>
           <SidebarContent>

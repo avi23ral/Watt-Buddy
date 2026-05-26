@@ -74,7 +74,7 @@ export default function Onboarding() {
     <div className="min-h-[100dvh] flex flex-col items-center justify-center p-4 lg:p-8">
       <Card className="w-full max-w-2xl">
         <CardHeader>
-          <CardTitle>Welcome to Wattbuddy</CardTitle>
+          <CardTitle>Welcome to SunPay</CardTitle>
           <CardDescription>Let's configure your household profile. Step {step} of {needsSolarDetails ? 4 : 3}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">

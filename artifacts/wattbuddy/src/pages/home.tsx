@@ -13,7 +13,7 @@ const GATE_LABELS: Record<string, string> = {
   sseg: "File your SSEG paperwork",
   battery: "Add your battery",
   dispatchable_inverter: "Add your inverter details",
-  vpp: "Join the Wattbuddy VPP",
+  vpp: "Join the SunPay VPP",
 };
 
 export default function Home() {
