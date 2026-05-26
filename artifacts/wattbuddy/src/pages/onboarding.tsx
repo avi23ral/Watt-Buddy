@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
-import { Home, Zap, Battery, ZapOff, Loader2 } from "lucide-react";
+import { Home, Zap, Battery, ZapOff, Loader2, CheckCircle2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 export default function Onboarding() {
@@ -35,6 +35,9 @@ export default function Onboarding() {
   const [referralCode, setReferralCode] = useState("");
 
   const needsSolarDetails = ["solar", "solar_registered", "solar_battery", "solar_battery_dispatchable"].includes(profile);
+  const totalSteps = needsSolarDetails ? 4 : 3;
+  const referralStep = needsSolarDetails ? 4 : 3;
+  const trimmedReferral = referralCode.trim();
 
   const handleSubmit = async () => {
     try {
@@ -75,7 +78,7 @@ export default function Onboarding() {
       <Card className="w-full max-w-2xl">
         <CardHeader>
           <CardTitle>Welcome to SunPay</CardTitle>
-          <CardDescription>Let's configure your household profile. Step {step} of {needsSolarDetails ? 4 : 3}</CardDescription>
+          <CardDescription>Let's configure your household profile. Step {step} of {totalSteps}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           {step === 1 && (
@@ -104,8 +107,8 @@ export default function Onboarding() {
           {step === 2 && (
             <div className="space-y-6">
               <div className="space-y-2">
-                <Label>Suburb</Label>
-                <Input value={suburb} onChange={e => setSuburb(e.target.value)} placeholder="e.g. Claremont" />
+                <Label>City</Label>
+                <Input value={suburb} onChange={e => setSuburb(e.target.value)} placeholder="e.g. Cape Town" />
               </div>
               <div className="space-y-2">
                 <Label>Province</Label>
@@ -127,7 +130,7 @@ export default function Onboarding() {
               </div>
               <div className="flex justify-between pt-4">
                 <Button variant="outline" onClick={() => setStep(1)}>Back</Button>
-                <Button onClick={() => setStep(needsSolarDetails ? 3 : 4)} disabled={!suburb}>Next</Button>
+                <Button onClick={() => setStep(3)} disabled={!suburb}>Next</Button>
               </div>
             </div>
           )}
@@ -149,11 +152,20 @@ export default function Onboarding() {
             </div>
           )}
 
-          {(step === 4 || (step === 3 && !needsSolarDetails)) && (
+          {step === referralStep && (
             <div className="space-y-6">
               <div className="space-y-2">
                 <Label>Referral Code (Optional)</Label>
                 <Input value={referralCode} onChange={e => setReferralCode(e.target.value)} placeholder="Friend's code" />
+                {trimmedReferral && (
+                  <div className="flex items-start gap-2 rounded-lg border border-[#1A7A5E]/30 bg-[#1A7A5E]/5 p-3 mt-2">
+                    <CheckCircle2 className="h-4 w-4 text-[#1A7A5E] mt-0.5 shrink-0" />
+                    <div className="text-sm">
+                      <div className="font-semibold text-[#1A7A5E]">Code accepted</div>
+                      <div className="text-muted-foreground">You'll earn <span className="font-semibold text-foreground tabular-nums">R1,000</span> when you reach L7 (Dispatchable + VPP enrolled).</div>
+                    </div>
+                  </div>
+                )}
               </div>
               <div className="flex justify-between pt-4">
                 <Button variant="outline" onClick={() => setStep(needsSolarDetails ? 3 : 2)}>Back</Button>
