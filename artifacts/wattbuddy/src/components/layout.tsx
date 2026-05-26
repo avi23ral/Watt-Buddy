@@ -24,8 +24,10 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <div className="flex min-h-screen w-full bg-background">
         <Sidebar>
           <SidebarHeader className="p-4">
-            <div className="flex items-center gap-2 font-bold text-xl text-primary">
-              <Zap className="h-6 w-6" />
+            <div className="flex items-center gap-2.5 font-medium text-lg text-primary">
+              <span className="h-7 w-7 rounded-full bg-signal flex items-center justify-center">
+                <Zap className="h-3.5 w-3.5 text-primary" fill="currentColor" />
+              </span>
               SunPay
             </div>
           </SidebarHeader>
@@ -63,9 +65,9 @@ export function Layout({ children }: { children: React.ReactNode }) {
             
             <div className="flex items-center gap-3">
               {me?.headline && (
-                <div className="hidden sm:flex items-baseline gap-1.5 text-sm">
-                  <span className="text-muted-foreground">This month:</span>
-                  <span className="font-semibold tabular-nums">
+                <div className="hidden sm:flex items-baseline gap-1.5">
+                  <span className="text-[11px] uppercase tracking-[0.06em] text-muted-foreground">Earned</span>
+                  <span className="font-medium tabular-nums text-primary">
                     R{Math.round(me.headline.monthlySavingsZar).toLocaleString()}
                   </span>
                 </div>

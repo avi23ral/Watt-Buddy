@@ -141,8 +141,8 @@ export default function Ladder() {
               return (
                 <>
                   <div className="flex flex-col gap-2">
-                    <h1 className="text-3xl font-bold tracking-tight">Your earning power</h1>
-                    <p className="text-muted-foreground">Every step adds real money to your monthly total.</p>
+                    <h1 className="text-3xl font-medium tracking-tight text-primary">Your earning power</h1>
+                    <p className="text-muted-foreground">Each verified step unlocks more credit on your Eskom bill.</p>
                   </div>
 
                   <Card className="border-l-4 border-l-accent bg-gradient-to-br from-accent/5 to-transparent">

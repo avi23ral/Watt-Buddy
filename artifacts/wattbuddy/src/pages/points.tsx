@@ -14,8 +14,8 @@ export default function Points() {
   return (
     <div className="p-4 lg:p-8 max-w-5xl mx-auto space-y-8">
       <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-tight">Activity</h1>
-        <p className="text-muted-foreground">A quiet log of your contribution to the grid.</p>
+        <h1 className="text-3xl font-medium tracking-tight text-primary">Activity</h1>
+        <p className="text-muted-foreground">A verified log of your contribution to the grid.</p>
       </div>
 
       <div className="grid grid-cols-2 gap-4">
