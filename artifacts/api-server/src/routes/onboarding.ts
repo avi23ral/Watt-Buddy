@@ -179,4 +179,15 @@ router.post("/onboarding", async (req, res) => {
   res.json(GetMeResponse.parse(snapshot));
 });
 
+router.delete("/onboarding", async (req, res) => {
+  if (!req.isAuthenticated()) {
+    res.status(401).json({ error: "Unauthorized" });
+    return;
+  }
+  // Cascade deletes wipe capabilities, gate_events, points_ledger, streaks,
+  // and recommendations via FK ON DELETE CASCADE.
+  await db.delete(householdsTable).where(eq(householdsTable.userId, req.user.id));
+  res.status(204).end();
+});
+
 export default router;

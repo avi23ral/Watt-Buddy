@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react";
-import { useGetMe, useCompleteOnboarding } from "@workspace/api-client-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useLocation } from "wouter";
+import { useGetMe, useCompleteOnboarding, useResetAccount } from "@workspace/api-client-react";
 import { useAuth } from "@workspace/replit-auth-web";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -7,7 +9,18 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
-import { Loader2, Check, X, LogOut } from "lucide-react";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
+import { Loader2, Check, X, LogOut, RotateCcw } from "lucide-react";
 import { Province, StartingProfile } from "@workspace/api-client-react";
 import { useToast } from "@/hooks/use-toast";
 
@@ -15,7 +28,10 @@ export default function Settings() {
   const { data: me, isLoading, refetch } = useGetMe();
   const { logout } = useAuth();
   const { toast } = useToast();
-  
+  const queryClient = useQueryClient();
+  const [, navigate] = useLocation();
+  const isDev = import.meta.env.DEV;
+
   const { mutateAsync: update, isPending } = useCompleteOnboarding({
     mutation: {
       onSuccess: () => {
@@ -23,6 +39,19 @@ export default function Settings() {
         refetch();
       }
     }
+  });
+
+  const { mutateAsync: resetAccount, isPending: isResetting } = useResetAccount({
+    mutation: {
+      onSuccess: async () => {
+        await queryClient.invalidateQueries();
+        toast({ title: "Account reset", description: "Starting from scratch — onboarding loading." });
+        navigate("/onboarding");
+      },
+      onError: () => {
+        toast({ title: "Reset failed", description: "Could not reset your account.", variant: "destructive" });
+      },
+    },
   });
 
   const [suburb, setSuburb] = useState("");
@@ -142,6 +171,55 @@ export default function Settings() {
           </div>
         </CardContent>
       </Card>
+
+      {isDev && (
+        <Card className="border-dashed border-destructive/40">
+          <CardHeader>
+            <CardTitle className="text-base flex items-center gap-2">
+              <RotateCcw className="h-4 w-4 text-destructive" />
+              Developer · Reset account
+            </CardTitle>
+            <CardDescription>
+              Wipes your household, capabilities, points, streaks, and recommendations so you can re-run the first-time experience. Your login and referral code stay intact.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <AlertDialog>
+              <AlertDialogTrigger asChild>
+                <Button
+                  variant="outline"
+                  className="border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                  disabled={isResetting}
+                >
+                  {isResetting ? (
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  ) : (
+                    <RotateCcw className="mr-2 h-4 w-4" />
+                  )}
+                  Reset and re-run onboarding
+                </Button>
+              </AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader>
+                  <AlertDialogTitle>Reset your account?</AlertDialogTitle>
+                  <AlertDialogDescription>
+                    This deletes your household, capabilities, points, streaks, and recommendations. You'll be taken back to onboarding. This cannot be undone.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction
+                    onClick={() => resetAccount()}
+                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                  >
+                    Yes, reset
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </CardContent>
+        </Card>
+      )}
 
       <div className="pt-8 flex justify-center">
         <Button variant="ghost" className="text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => logout()}>

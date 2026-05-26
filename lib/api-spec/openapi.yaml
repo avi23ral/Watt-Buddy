@@ -202,6 +202,19 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ErrorEnvelope'
+    delete:
+      tags: [Household]
+      operationId: resetAccount
+      summary: Delete the user's household and all derived state so they re-enter onboarding
+      responses:
+        '204':
+          description: Account reset
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
 
   /ladder:
     get:

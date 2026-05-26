@@ -743,6 +743,76 @@ export const useCompleteOnboarding = <TError = ErrorType<ErrorEnvelope>,
       return useMutation(getCompleteOnboardingMutationOptions(options));
     }
 
+export const getResetAccountUrl = () => {
+
+
+
+
+  return `/api/onboarding`
+}
+
+/**
+ * @summary Delete the user's household and all derived state so they re-enter onboarding
+ */
+export const resetAccount = async ( options?: RequestInit): Promise<void> => {
+
+  return customFetch<void>(getResetAccountUrl(),
+  {
+    ...options,
+    method: 'DELETE'
+
+
+  }
+);}
+
+
+
+
+export const getResetAccountMutationOptions = <TError = ErrorType<ErrorEnvelope>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resetAccount>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof resetAccount>>, TError,void, TContext> => {
+
+const mutationKey = ['resetAccount'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof resetAccount>>, void> = () => {
+
+
+          return  resetAccount(requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type ResetAccountMutationResult = NonNullable<Awaited<ReturnType<typeof resetAccount>>>
+
+    export type ResetAccountMutationError = ErrorType<ErrorEnvelope>
+
+    /**
+ * @summary Delete the user's household and all derived state so they re-enter onboarding
+ */
+export const useResetAccount = <TError = ErrorType<ErrorEnvelope>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof resetAccount>>, TError,void, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof resetAccount>>,
+        TError,
+        void,
+        TContext
+      > => {
+      return useMutation(getResetAccountMutationOptions(options));
+    }
+
 export const getGetLadderUrl = () => {
 
 
