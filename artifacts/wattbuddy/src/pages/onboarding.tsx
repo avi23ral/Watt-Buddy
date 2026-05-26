@@ -10,10 +10,12 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import { Home, Zap, Battery, ZapOff, Loader2 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 export default function Onboarding() {
   const [, setLocation] = useLocation();
   const queryClient = useQueryClient();
+  const { toast } = useToast();
   const { mutateAsync: completeOnboarding, isPending } = useCompleteOnboarding({
     mutation: {
       onSuccess: () => {
@@ -50,7 +52,11 @@ export default function Onboarding() {
         },
       });
     } catch (e) {
-      console.error(e);
+      toast({
+        title: "Couldn't save your setup",
+        description: e instanceof Error ? e.message : "Please check your details and try again.",
+        variant: "destructive",
+      });
     }
   };
 

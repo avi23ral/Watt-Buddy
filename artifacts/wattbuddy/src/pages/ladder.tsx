@@ -125,49 +125,126 @@ export default function Ladder() {
 
   return (
     <div className="p-4 lg:p-8 max-w-4xl mx-auto space-y-8">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-bold tracking-tight">Adoption Ladder</h1>
-        <p className="text-muted-foreground">Climb the tiers to unlock more revenue.</p>
-      </div>
+      {(() => {
+        const tiers = ladder?.tiers ?? [];
+        const completed = tiers.filter(t => t.achieved).length;
+        const total = tiers.length;
+        const current = tiers.find(t => t.isCurrent && !t.achieved);
+        const progressPct = total ? Math.round((completed / total) * 100) : 0;
 
-      <div className="space-y-4 relative before:absolute before:inset-0 before:ml-7 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-border before:to-transparent">
-        {ladder?.tiers.map((tier) => (
-          <div key={tier.tier} className="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
-            <div className={`flex items-center justify-center w-14 h-14 rounded-full border-4 shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 z-10 ${tier.achieved ? 'bg-accent border-accent text-accent-foreground' : tier.isCurrent ? 'bg-background border-primary text-primary animate-pulse' : 'bg-background border-muted text-muted-foreground'}`}>
-              {tier.achieved ? <CheckCircle2 className="w-6 h-6" /> : tier.isCurrent ? <span className="font-bold text-lg">L{tier.tier}</span> : <Lock className="w-5 h-5" />}
+        return (
+          <>
+            <div className="flex flex-col gap-2">
+              <h1 className="text-3xl font-bold tracking-tight">Your progress</h1>
+              <p className="text-muted-foreground">Complete each step to earn more from your solar.</p>
             </div>
-            
-            <Card className={`w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] ${tier.isCurrent ? 'border-primary shadow-lg' : tier.achieved ? 'bg-muted/30 border-accent/20' : 'opacity-70'}`}>
-              <CardContent className="p-5 flex flex-col gap-4">
-                <div className="flex justify-between items-start">
+
+            <Card className="border-primary/20 bg-gradient-to-br from-primary/5 to-accent/5">
+              <CardContent className="p-6 space-y-4">
+                <div className="flex flex-wrap items-end justify-between gap-3">
                   <div>
-                    <h3 className="font-bold text-lg">{tier.label}</h3>
-                    <p className="text-sm text-muted-foreground">{tier.description}</p>
+                    <div className="text-sm text-muted-foreground">Step {completed} of {total} complete</div>
+                    {current ? (
+                      <div className="text-xl font-semibold mt-1">Next up: {current.label}</div>
+                    ) : (
+                      <div className="text-xl font-semibold mt-1">All steps complete</div>
+                    )}
                   </div>
-                  <div className="text-right">
-                    <div className="text-xl font-bold text-secondary">{formatZar(tier.estMonthlyValueZar)}</div>
-                    <div className="text-xs text-muted-foreground">/mo</div>
-                  </div>
-                </div>
-                
-                <div className="flex items-center justify-between mt-2 pt-4 border-t">
-                  <div className="text-sm font-medium">Gate: {tier.gate.replace('_', ' ')}</div>
-                  {tier.isCurrent && !tier.achieved && (
-                    <Button size="sm" onClick={() => setVerifyingGate(tier.gate as GateKey)}>
-                      Verify
+                  {current && !current.achieved && (
+                    <Button size="lg" onClick={() => setVerifyingGate(current.gate as GateKey)}>
+                      Start this step
                     </Button>
                   )}
-                  {tier.achieved && <Badge variant="secondary" className="bg-accent/10 text-accent border-none">Completed</Badge>}
                 </div>
-                
-                {!tier.isCurrent && !tier.achieved && (
-                  <PartnersList tier={tier.tier} />
-                )}
+                <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
+                  <div
+                    className="h-full bg-primary transition-all duration-500"
+                    style={{ width: `${progressPct}%` }}
+                  />
+                </div>
               </CardContent>
             </Card>
-          </div>
-        ))}
-      </div>
+
+            <ol className="space-y-3">
+              {tiers.map((tier, idx) => {
+                const stepNum = idx + 1;
+                const status: 'done' | 'current' | 'locked' = tier.achieved
+                  ? 'done'
+                  : tier.isCurrent
+                  ? 'current'
+                  : 'locked';
+
+                return (
+                  <li key={tier.tier}>
+                    <Card
+                      className={
+                        status === 'current'
+                          ? 'border-primary shadow-sm'
+                          : status === 'done'
+                          ? 'bg-muted/30 border-accent/30'
+                          : 'opacity-80'
+                      }
+                    >
+                      <CardContent className="p-4 sm:p-5 flex items-start gap-4">
+                        <div
+                          className={`flex items-center justify-center w-10 h-10 rounded-full shrink-0 font-semibold text-sm ${
+                            status === 'done'
+                              ? 'bg-accent text-accent-foreground'
+                              : status === 'current'
+                              ? 'bg-primary text-primary-foreground'
+                              : 'bg-muted text-muted-foreground'
+                          }`}
+                        >
+                          {status === 'done' ? (
+                            <CheckCircle2 className="w-5 h-5" />
+                          ) : status === 'locked' ? (
+                            <Lock className="w-4 h-4" />
+                          ) : (
+                            stepNum
+                          )}
+                        </div>
+
+                        <div className="flex-1 min-w-0 space-y-2">
+                          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                            <h3 className="font-semibold text-base">
+                              Step {stepNum}: {tier.label}
+                            </h3>
+                            <div className="text-sm">
+                              <span className="font-semibold text-secondary">{formatZar(tier.estMonthlyValueZar)}</span>
+                              <span className="text-muted-foreground">/mo</span>
+                            </div>
+                          </div>
+                          <p className="text-sm text-muted-foreground">{tier.description}</p>
+
+                          <div className="flex flex-wrap items-center gap-2 pt-1">
+                            {status === 'done' && (
+                              <Badge variant="secondary" className="bg-accent/10 text-accent border-none">
+                                <CheckCircle2 className="w-3 h-3 mr-1" /> Done
+                              </Badge>
+                            )}
+                            {status === 'current' && (
+                              <Button size="sm" onClick={() => setVerifyingGate(tier.gate as GateKey)}>
+                                Start
+                              </Button>
+                            )}
+                            {status === 'locked' && (
+                              <span className="text-xs text-muted-foreground">
+                                Unlocks after step {stepNum - 1}
+                              </span>
+                            )}
+                          </div>
+
+                          {status === 'locked' && <PartnersList tier={tier.tier} />}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </li>
+                );
+              })}
+            </ol>
+          </>
+        );
+      })()}
 
       <Dialog open={!!verifyingGate} onOpenChange={(o) => !o && setVerifyingGate(null)}>
         <DialogContent>

@@ -34,6 +34,20 @@ export default function Home() {
 
   const activeInterval = simulation?.intervals[scrubIndex];
 
+  const WINDOW_INTERVALS = 8;
+  const totalIntervals = simulation?.intervals.length ?? 0;
+  const windowStart = totalIntervals
+    ? Math.min(
+        Math.max(0, scrubIndex - Math.floor(WINDOW_INTERVALS / 2)),
+        Math.max(0, totalIntervals - WINDOW_INTERVALS),
+      )
+    : 0;
+  const windowEnd = Math.min(totalIntervals, windowStart + WINDOW_INTERVALS);
+  const visibleIntervals = simulation?.intervals.slice(windowStart, windowEnd) ?? [];
+  const windowLabel = visibleIntervals.length
+    ? `${new Date(visibleIntervals[0]!.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} – ${new Date(visibleIntervals[visibleIntervals.length - 1]!.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`
+    : "";
+
   return (
     <div className="p-4 lg:p-8 max-w-7xl mx-auto space-y-8">
       <div className="flex flex-col gap-2">
@@ -44,18 +58,23 @@ export default function Home() {
       <Card>
         <CardHeader>
           <CardTitle>Live Energy Simulation</CardTitle>
-          <CardDescription>Daily forecast based on weather and your tariff.</CardDescription>
+          <CardDescription>
+            Daily forecast based on weather and your tariff. Showing a 2-hour window
+            {windowLabel ? ` (${windowLabel})` : ""}.
+          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="h-[300px] w-full">
             <ResponsiveContainer width="100%" height="100%">
-              <ComposedChart data={simulation?.intervals} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
+              <ComposedChart data={visibleIntervals} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                 <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="hsl(var(--border))" />
                 <XAxis 
                   dataKey="timestamp" 
                   tickFormatter={(val) => new Date(val).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })} 
                   tick={{ fontSize: 12 }} 
                   stroke="hsl(var(--muted-foreground))"
+                  interval="preserveStartEnd"
+                  minTickGap={20}
                 />
                 <YAxis yAxisId="power" tick={{ fontSize: 12 }} stroke="hsl(var(--muted-foreground))" />
                 <YAxis yAxisId="soc" orientation="right" tickFormatter={(v) => `${(v * 100).toFixed(0)}%`} tick={{ fontSize: 12 }} stroke="hsl(var(--muted-foreground))" />
@@ -78,7 +97,7 @@ export default function Home() {
               </Button>
               <Slider 
                 value={[scrubIndex]} 
-                max={95} 
+                max={Math.max(0, totalIntervals - 1)} 
                 step={1} 
                 onValueChange={(v) => { setScrubIndex(v[0]); setIsPlaying(false); }} 
                 className="flex-1"

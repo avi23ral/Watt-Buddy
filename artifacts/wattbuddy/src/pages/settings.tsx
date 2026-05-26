@@ -99,8 +99,26 @@ export default function Settings() {
             <Slider min={100} max={5000} step={50} value={[consumption]} onValueChange={v => setConsumption(v[0])} />
           </div>
           <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2"><Label>Solar (kW)</Label><Input type="number" value={solarKw} onChange={e => setSolarKw(Number(e.target.value))} /></div>
-            <div className="space-y-2"><Label>Battery (kWh)</Label><Input type="number" value={batteryKwh} onChange={e => setBatteryKwh(Number(e.target.value))} /></div>
+            <div className="space-y-2">
+              <Label>Solar (kW)</Label>
+              <Input
+                type="number"
+                min="0"
+                step="0.1"
+                value={solarKw === "" ? "" : String(solarKw)}
+                onChange={e => setSolarKw(e.target.value === "" ? "" : Number(e.target.value))}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>Battery (kWh)</Label>
+              <Input
+                type="number"
+                min="0"
+                step="0.1"
+                value={batteryKwh === "" ? "" : String(batteryKwh)}
+                onChange={e => setBatteryKwh(e.target.value === "" ? "" : Number(e.target.value))}
+              />
+            </div>
           </div>
           <Button onClick={handleSave} disabled={isPending} className="w-full">
             {isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null} Save Changes
