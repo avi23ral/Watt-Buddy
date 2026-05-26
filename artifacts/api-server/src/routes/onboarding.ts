@@ -37,8 +37,9 @@ router.post("/onboarding", async (req, res) => {
   }
   const input = parsed.data;
   const flags = capsFromStartingProfile(input.startingProfile as StartingProfile);
+  // Coerce to signed 32-bit int — PG `integer` column rejects values > 2^31-1.
   const seed =
-    hashString(`${req.user.id}|${input.suburb}|${input.province}|${input.startingProfile}`) >>> 0;
+    hashString(`${req.user.id}|${input.suburb}|${input.province}|${input.startingProfile}`) | 0;
 
   const existing = await getHouseholdByUser(req.user.id);
 

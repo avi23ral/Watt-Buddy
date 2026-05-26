@@ -1,4 +1,4 @@
-import express, { type Express } from "express";
+import express, { type Express, type Request, type Response, type NextFunction } from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import pinoHttp from "pino-http";
@@ -34,5 +34,15 @@ app.use(express.urlencoded({ extended: true }));
 app.use(authMiddleware);
 
 app.use("/api", router);
+
+// Global JSON error handler — without this, unhandled exceptions return Express's
+// default HTML "Internal Server Error" page, which clients can't parse.
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+app.use((err: unknown, req: Request, res: Response, _next: NextFunction) => {
+  const message = err instanceof Error ? err.message : "Internal server error";
+  req.log?.error({ err }, "Unhandled route error");
+  if (res.headersSent) return;
+  res.status(500).json({ error: message });
+});
 
 export default app;
