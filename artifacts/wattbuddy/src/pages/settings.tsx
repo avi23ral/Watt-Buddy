@@ -30,7 +30,6 @@ export default function Settings() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [, navigate] = useLocation();
-  const isDev = import.meta.env.DEV;
 
   const { mutateAsync: update, isPending } = useCompleteOnboarding({
     mutation: {
@@ -172,54 +171,52 @@ export default function Settings() {
         </CardContent>
       </Card>
 
-      {isDev && (
-        <Card className="border-dashed border-destructive/40">
-          <CardHeader>
-            <CardTitle className="text-base flex items-center gap-2">
-              <RotateCcw className="h-4 w-4 text-destructive" />
-              Developer · Reset account
-            </CardTitle>
-            <CardDescription>
-              Wipes your household, capabilities, points, streaks, and recommendations so you can re-run the first-time experience. Your login and referral code stay intact.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <AlertDialog>
-              <AlertDialogTrigger asChild>
-                <Button
-                  variant="outline"
-                  className="border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
-                  disabled={isResetting}
+      <Card className="border-dashed border-destructive/40">
+        <CardHeader>
+          <CardTitle className="text-base flex items-center gap-2">
+            <RotateCcw className="h-4 w-4 text-destructive" />
+            Reset account
+          </CardTitle>
+          <CardDescription>
+            Wipes your household, capabilities, points, streaks, and recommendations so you can re-run the first-time experience. Your login and referral code stay intact.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button
+                variant="outline"
+                className="border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive"
+                disabled={isResetting}
+              >
+                {isResetting ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <RotateCcw className="mr-2 h-4 w-4" />
+                )}
+                Reset and re-run onboarding
+              </Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Reset your account?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  This deletes your household, capabilities, points, streaks, and recommendations. You'll be taken back to onboarding. This cannot be undone.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancel</AlertDialogCancel>
+                <AlertDialogAction
+                  onClick={() => resetAccount()}
+                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                 >
-                  {isResetting ? (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  ) : (
-                    <RotateCcw className="mr-2 h-4 w-4" />
-                  )}
-                  Reset and re-run onboarding
-                </Button>
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogHeader>
-                  <AlertDialogTitle>Reset your account?</AlertDialogTitle>
-                  <AlertDialogDescription>
-                    This deletes your household, capabilities, points, streaks, and recommendations. You'll be taken back to onboarding. This cannot be undone.
-                  </AlertDialogDescription>
-                </AlertDialogHeader>
-                <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
-                  <AlertDialogAction
-                    onClick={() => resetAccount()}
-                    className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
-                  >
-                    Yes, reset
-                  </AlertDialogAction>
-                </AlertDialogFooter>
-              </AlertDialogContent>
-            </AlertDialog>
-          </CardContent>
-        </Card>
-      )}
+                  Yes, reset
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        </CardContent>
+      </Card>
 
       <div className="pt-8 flex justify-center">
         <Button variant="ghost" className="text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => logout()}>
