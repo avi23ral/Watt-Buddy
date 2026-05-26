@@ -150,7 +150,7 @@ export const TIER_DEFS: Array<{
     label: "L6 Dispatchable",
     gate: "dispatchable_inverter",
     description: "Dispatchable inverter. We can call your battery during peak events.",
-    revenueMechanic: "Dispatch revenue (Wattbuddy clearing fee applies)",
+    revenueMechanic: "Dispatch revenue (SunPay clearing fee applies)",
     partnerHint: "Compatible inverter brands",
   },
   {

@@ -20,10 +20,10 @@ export function buildValueFlow(opts: {
   const monthlyExportKwh = round(totals.gridExportKwh * m);
   const monthlyDispatchKwh = round(totals.dispatchedKwh * m);
 
-  // Dispatch revenue (split): Wattbuddy clearing fee 15%, Eskom avoided cost R8/kWh during peak
+  // Dispatch revenue (split): SunPay clearing fee 15%, Eskom avoided cost R8/kWh during peak
   const dispatchRevenueZar = round(monthlyDispatchKwh * 6.5);
-  const wattbuddyFee = round(dispatchRevenueZar * 0.15);
-  const householdDispatch = round(dispatchRevenueZar - wattbuddyFee);
+  const sunpayFee = round(dispatchRevenueZar * 0.15);
+  const householdDispatch = round(dispatchRevenueZar - sunpayFee);
 
   // VPP capacity payment (flat monthly when enrolled)
   const vppCapacity = caps.vpp ? 180 : 0;
@@ -61,7 +61,7 @@ export function buildValueFlow(opts: {
 
   const gridxLines: Side["lines"] = [];
   if (caps.dispatchable_inverter && dispatchRevenueZar > 0) {
-    gridxLines.push({ label: "Clearing fee (15% of dispatch)", zar: wattbuddyFee, kind: "revenue" });
+    gridxLines.push({ label: "Clearing fee (15% of dispatch)", zar: sunpayFee, kind: "revenue" });
   }
   if (caps.vpp) {
     gridxLines.push({ label: "VPP aggregator fee", zar: vppFee, kind: "revenue" });
@@ -93,7 +93,7 @@ export function buildValueFlow(opts: {
     lines: householdLines,
   };
   const gridx: Side = {
-    actor: "Wattbuddy",
+    actor: "SunPay",
     monthlyZar: round(gridxLines.reduce((s, l) => s + l.zar, 0)),
     lines: gridxLines,
   };
@@ -107,7 +107,7 @@ export function buildValueFlow(opts: {
     "Homeflex TOU rates (illustrative): peak R5.50, standard R3.20, off-peak R1.80 / kWh import.",
     "Export credits at ~R0.90/kWh (Homeflex 2025 schedule, illustrative).",
     "Eskom avoided peaker cost: R12/kWh during peak events vs OCGT alternative.",
-    "Wattbuddy takes a 15% clearing fee on dispatch revenue.",
+    "SunPay takes a 15% clearing fee on dispatch revenue.",
     `Numbers project today's simulation × 30 days (current tier L${tier}).`,
   ];
 

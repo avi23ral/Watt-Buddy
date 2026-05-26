@@ -1,7 +1,7 @@
 import { useAuth } from "@workspace/replit-auth-web";
 import { Link, useLocation } from "wouter";
 import { useGetMe } from "@workspace/api-client-react";
-import { Loader2, Home, BarChart3, LogOut, User, Zap, Footprints } from "lucide-react";
+import { Loader2, Home, BarChart3, LogOut, Settings as SettingsIcon, Zap, Footprints } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Sidebar, SidebarContent, SidebarHeader, SidebarGroup, SidebarGroupContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarProvider, SidebarTrigger, SidebarFooter } from "@/components/ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -115,5 +115,5 @@ const NAV_ITEMS = [
   { href: "/", label: "Home", icon: Home },
   { href: "/ladder", label: "Ladder", icon: Footprints },
   { href: "/value-flow", label: "Earnings", icon: BarChart3 },
-  { href: "/settings", label: "Profile", icon: User },
+  { href: "/settings", label: "Settings", icon: SettingsIcon },
 ] as const;

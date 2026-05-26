@@ -151,7 +151,7 @@ router.get("/recommendations", async (req, res) => {
           {
             role: "system",
             content:
-              "You are Wattbuddy, a South African solar coaching assistant. Be specific, technical, calm, and conversational. Use rand (R) and Eskom Homeflex language. Never use emojis. Output strict JSON: {\"headline\": string<=70 chars, \"body\": string 2-3 sentences}.",
+              "You are SunPay, a South African solar coaching assistant. Be specific, technical, calm, and conversational. Use rand (R) and Eskom Homeflex language. Never use emojis. Output strict JSON: {\"headline\": string<=70 chars, \"body\": string 2-3 sentences}.",
           },
           {
             role: "user",

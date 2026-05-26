@@ -13,7 +13,7 @@ export const PARTNERS_BY_TIER: Record<number, Partner[]> = {
       id: "p-eskom-link",
       name: "MyEskom Connect",
       category: "Account linking",
-      blurb: "Pull your Eskom prepaid / contract details and bring them into Wattbuddy.",
+      blurb: "Pull your Eskom prepaid / contract details and bring them into SunPay.",
       ctaLabel: "Coming soon",
       commissionHint: null,
     },
@@ -25,7 +25,7 @@ export const PARTNERS_BY_TIER: Record<number, Partner[]> = {
       category: "Smart meters",
       blurb: "AMI smart meter installation across the Western Cape with City of CT compliance.",
       ctaLabel: "Coming soon",
-      commissionHint: "Partner pays Wattbuddy R250 per install",
+      commissionHint: "Partner pays SunPay R250 per install",
     },
   ],
   3: [
@@ -79,7 +79,7 @@ export const PARTNERS_BY_TIER: Record<number, Partner[]> = {
       id: "p-inv-sunsynk",
       name: "Sunsynk 8kW Hybrid",
       category: "Dispatchable inverters",
-      blurb: "Cloud-controllable hybrid inverter with Wattbuddy dispatch integration.",
+      blurb: "Cloud-controllable hybrid inverter with SunPay dispatch integration.",
       ctaLabel: "Coming soon",
       commissionHint: null,
     },
@@ -95,9 +95,9 @@ export const PARTNERS_BY_TIER: Record<number, Partner[]> = {
   7: [
     {
       id: "p-vpp-onboard",
-      name: "Wattbuddy VPP",
+      name: "SunPay VPP",
       category: "Virtual power plant",
-      blurb: "Enrol your battery in the Wattbuddy virtual power plant. Monthly capacity payments + per-event dispatch revenue.",
+      blurb: "Enrol your battery in the SunPay virtual power plant. Monthly capacity payments + per-event dispatch revenue.",
       ctaLabel: "Coming soon",
       commissionHint: null,
     },
