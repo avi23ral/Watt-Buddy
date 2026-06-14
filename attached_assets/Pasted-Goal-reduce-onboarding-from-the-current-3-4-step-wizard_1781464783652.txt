@@ -1,0 +1,155 @@
+Goal: reduce onboarding from the current 3-4 step wizard to a 3-screen 
+low-cognitive-load flow. Replace text inputs with selections wherever 
+possible. The user should reach the home screen in roughly 45 seconds 
+having typed at most one or two characters.
+
+CONTEXT: the SunPay Brain layer is now live. The home screen the user 
+lands on after onboarding shows a Brain insight card for whichever tier 
+the user lands at. The onboarding flow must therefore correctly infer 
+the starting tier from the capability multi-select on screen 2, so the 
+Brain insight on first paint is meaningful (e.g. an L3 user lands and 
+immediately sees the SSEG-registration insight).
+
+PRINCIPLE: show, don't ask. Where the phone can sense it (location), let 
+it. Where the user can tap instead of type, let them. Where data can be 
+inferred, infer it.
+
+THE NEW FLOW
+
+Screen 1 — Where do you live?
+
+Header: "Let's set you up."
+Sub-header (14px secondary): "Tell us where you live to unlock accurate 
+Homeflex earnings for your area."
+
+Primary action: large "Use my location" button in Highveld Gold. Calls 
+navigator.geolocation.getCurrentPosition; on success, reverse-geocode 
+the lat/lng to suburb + province using the lookup described below.
+
+Secondary action: a text input labelled "Or enter your postal code" 
+that accepts 4-digit SA postal codes. On submit, look up the suburb + 
+province from a hardcoded mapping.
+
+Bottom helper text (12px tertiary): "5 seconds. We use this to estimate 
+solar potential."
+
+For the reverse-geocode and postal-code lookup, create a hardcoded 
+mapping in artifacts/wattbuddy/src/data/sa-locations.ts covering the 
+top 50 SA postal codes — enough to cover Joburg, Pretoria, Cape Town, 
+Durban, Port Elizabeth, Bloemfontein. For lat/lng lookup, do a nearest-
+match against a small set of known city centroids.
+
+If geolocation is denied or the postal code doesn't match, fall back 
+to a dropdown of all 9 provinces and a text input for suburb. (Use the 
+generated province enum so it can't drift.)
+
+Screen 2 — What do you have?
+
+Header: "What's in your home?"
+Sub-header: "Tap everything that applies. We'll work out the rest."
+
+A 2×3 grid of tappable cards, each ~140×120px:
+  1. Eskom account (ti-bolt icon, 24px)
+  2. Smart meter (ti-gauge)
+  3. Solar panels (ti-sun)
+  4. Battery (ti-battery-charging)
+  5. Smart inverter (ti-cpu)
+  6. None of these yet (ti-x)
+
+Multi-select. Tapping a card flips it to a "selected" state: Highveld 
+Gold border, Bone fill, check icon in the top-right corner.
+
+If "Solar panels" is selected, reveal an inline 3-position segmented 
+control below the grid:
+  Size: Small (3 kWp) | Medium (6 kWp) | Large (10 kWp)
+  Default: Medium
+
+If "Battery" is selected, reveal a second segmented control:
+  Size: Small (5 kWh) | Medium (10 kWh) | Large (15 kWh)
+  Default: Medium
+
+If "None of these yet" is selected, the other 5 cards deselect 
+automatically (mutex). The size segments hide.
+
+No free-text inputs for size. No make/model fields.
+
+Screen 3 — What's your monthly bill?
+
+Header: "What do you spend on electricity?"
+Sub-header: "Rough is fine — we'll refine it once we see your bill."
+
+A 3-position segmented control, large:
+  Under R 1 500 | R 1 500–R 3 500 | Over R 3 500
+  Default: middle
+
+Below it, a small text link in secondary colour: "I'd rather enter my 
+exact bill →" — tapping reveals a numeric input.
+
+Below that, a collapsed accordion: "Got a referral code? →" — most 
+users shouldn't see this field by default.
+
+Map the bracket selections to monthlyConsumptionKwh values server-side:
+  - Under R 1 500 → 800 kWh
+  - R 1 500–R 3 500 → 1600 kWh
+  - Over R 3 500 → 3000 kWh
+
+CTA at the bottom: "Continue to SunPay" (Highveld Gold).
+
+ON SUBMIT
+
+Submit consolidates the three screens into a single POST /api/onboarding 
+call with the same payload shape the endpoint currently accepts. Map 
+incoming fields:
+  - suburb, province → from screen 1
+  - solarKw → 0 if not selected, else 3/6/10
+  - batteryKwh → 0 if not selected, else 5/10/15
+  - hasSmartMeter, hasInverter → boolean flags that flip the relevant 
+    capabilities server-side
+  - monthlyConsumptionKwh → from the bracket or exact value
+  - tariff → always "homeflex"
+  - startingProfile → DELETE this concept entirely. The starting tier 
+    is now inferred from the capability set on screen 2. Server-side, 
+    flip the capability flags based on what the user selected, then run 
+    the existing tier-computation logic to determine the starting tier.
+
+After /api/onboarding completes, the home screen loads with the Brain 
+insight for whatever tier the user landed at. Verify this is working by 
+running the new flow with different capability combinations and 
+confirming the Brain insight matches the expected tier template.
+
+REMOVE
+- The current "starting profile" picker — delete entirely
+- The current 4-step layout — the new flow is 3 screens
+- Any reference to "starting profile" in onboarding.tsx, the API 
+  endpoint, or the database (keep the column for now to avoid migration 
+  pain — just stop writing to it)
+
+UI POLISH
+
+- Each screen has a small progress dot indicator at the top: ● ○ ○ → 
+  ● ● ○ → ● ● ●. Three dots only.
+- The "Back" button on screens 2 and 3 is a small text link top-left
+- The "Continue" button on screens 1 and 2 only activates once the 
+  required input is provided
+- All transitions between screens use a 300ms ease-out slide
+
+CONSTRAINTS
+
+DO NOT
+- Request any free-form text for solar/battery size or make/model — 
+  the camera scan flow handles that post-onboarding
+- Add new database columns
+- Touch the simulator
+- Add new dependencies
+- Touch the Brain endpoints — onboarding just needs to call them via 
+  the existing /api/me snapshot after submit
+
+OUTPUT
+1. Confirm `pnpm typecheck` passes
+2. Run through the new onboarding flow from a fresh account and confirm 
+   it completes in under a minute with at most a postal code typed
+3. Run it three times with different capability selections (e.g. just 
+   Eskom; Eskom+solar; Eskom+solar+battery+inverter) and confirm the 
+   home screen Brain insight matches the expected tier each time
+4. Screenshot all three onboarding screens
+5. Note any deferred items
