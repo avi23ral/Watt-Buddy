@@ -23,5 +23,6 @@ The video tells the intended narrative (Thabo=SSEG, Naledi=dispatch, Sipho=insta
 ## Constraints worth remembering
 
 - Spec: MP4 1920×1080, 30fps, H.264, 120s ±1s, ≤30MB; music ducked −22 dB under VO, fading out the last 2s; SA/British (not American) VO; instrumental music only.
+- **Loudness:** finalize the muxed audio to ~−16 LUFS (two-pass `loudnorm I=-16:TP=-1.5`). The raw ducked mix lands ~−23 LUFS, which users perceive as "no audio" on laptop speakers. **Why:** the duck/fade are correct relative levels but the absolute level was too low; a final loudnorm pass fixes it without touching the video (use `-c:v copy`).
 - Flat-design animation compresses extremely well — the full 120s video is ~6 MB, far under the 30 MB cap.
 - video-js cannot export audio or write MP4 to disk itself; the on-disk render goes through the headless playwright + ffmpeg pipeline in the scripts above.
