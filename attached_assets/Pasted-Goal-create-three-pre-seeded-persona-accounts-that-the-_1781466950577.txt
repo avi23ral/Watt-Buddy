@@ -1,0 +1,118 @@
+Goal: create three pre-seeded persona accounts that the team will use 
+for the demo video. Also add a one-tap "Switch persona" mechanism in 
+the UI so we can switch between them during recording without logging 
+in and out manually.
+
+THE THREE PERSONAS
+
+1. THABO MOKOENA — "Frustrated Producer", L3 entry
+   Email: thabo.demo@sunpay.local
+   First name: Thabo
+   Suburb: Linden
+   Province: Gauteng  (NB: not North West — Linden is in Gauteng)
+   Monthly consumption: 1800 kWh
+   Solar: 6 kWp
+   Battery: 0 kWh
+   simSeed: 1001
+   Capabilities ON: eskom_account, smart_meter, solar
+   Capabilities OFF: sseg, battery, dispatchable_inverter, vpp
+   Expected starting tier: L3
+   Expected Brain insight: SSEG registration template
+   Expected monthly earnings: ~R 1 178
+
+2. NALEDI VAN ZYL — "Full-Stack Prosumer", L5 entry  
+   Email: naledi.demo@sunpay.local
+   First name: Naledi
+   Suburb: Bishopscourt
+   Province: Western Cape
+   Monthly consumption: 2400 kWh
+   Solar: 10 kWp
+   Battery: 15 kWh
+   simSeed: 1002
+   Capabilities ON: eskom_account, smart_meter, solar, sseg, battery
+   Capabilities OFF: dispatchable_inverter, vpp
+   Expected starting tier: L5
+   Expected Brain insight: dispatch / inverter enrolment template
+   Expected monthly earnings: ~R 3 240
+
+3. SIPHO & LERATO NKOSI — "Aspiring Joiners", L1 entry
+   Email: sipho.demo@sunpay.local
+   First name: Sipho
+   Suburb: Midrand
+   Province: Gauteng
+   Monthly consumption: 1100 kWh
+   Solar: 0 kWp
+   Battery: 0 kWh
+   simSeed: 1003
+   Capabilities ON: eskom_account
+   Capabilities OFF: all others
+   Expected starting tier: L1
+   Expected Brain insight: install-path template
+   Expected monthly earnings: R 0 (no system yet)
+
+TASK A — Seed script
+
+Create artifacts/api-server/src/scripts/seed-personas.ts. Idempotent — 
+wipes and recreates the three persona accounts on each run. Set the 
+deterministic simSeed values exactly as above so the simulator output 
+is stable across recordings.
+
+For each persona, after creating the user + household + capability 
+rows:
+- Generate Brain ledger entries (since the Brain phase is live): 
+  8–10 entries for Naledi (rich history of dispatches and shifts), 
+  3–4 for Thabo (some self-consumption history), 1 fallback entry 
+  for Sipho ("Brain is watching your area for opportunities")
+- Generate a deterministic referral code per persona (THABO2026, 
+  NALEDI2026, SIPHO2026) so they're memorable in the demo
+
+Add "seed:personas" to api-server package.json scripts.
+
+TASK B — Persona switcher in the UI
+
+Add a small "Demo" pill in the top-right of the app header. Visibility 
+rule: only render when the current user's email ends in @sunpay.local 
+OR when NODE_ENV=development.
+
+Tapping the pill opens a Sheet listing the three personas:
+  - Name (e.g. "Thabo Mokoena")
+  - Tier badge ("L3 Producer", "L5 Storer", "L1 Joiner")
+  - Suburb and province
+  - Expected monthly earning
+  - "Switch to this persona" button per row
+
+Switching logs out the current session and logs in as the selected 
+persona via the existing Replit Auth flow. Use whatever dev-mode 
+login bypass already exists; do not invent a new auth mechanism. 
+After switching, navigate to /home so the new persona's home screen 
+loads cleanly.
+
+TASK C — Demo data consistency check
+
+After seeding, run a quick audit. Load each persona's home screen 
+and verify:
+  - Suburb and province in the home-screen subtitle match the persona
+  - Solar kWp and battery kWh in Settings match
+  - Monthly earnings number is close to the expected value (within 
+    R 100 — the simulator has natural variance)
+  - Brain insight text matches the expected tier template (Thabo 
+    sees the SSEG insight, Naledi sees the dispatch insight, Sipho 
+    sees the install-path insight)
+  - Greeting uses the correct first name ("Good evening, Thabo")
+
+Fix any data-layer inconsistencies before finishing.
+
+CONSTRAINTS
+
+DO NOT
+- Add real auth providers
+- Modify the Brain templates or partner data — only seed accounts
+- Add new database columns
+- Touch the simulator or value-flow logic
+
+OUTPUT
+1. Confirm `pnpm seed:personas` runs successfully
+2. Log in as each persona via the new switcher and screenshot each 
+   home screen — confirm all three look correct
+3. Confirm `pnpm typecheck` passes
+4. Note any data inconsistencies you had to fix
