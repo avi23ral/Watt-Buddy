@@ -1,3 +1,4 @@
 - [Dev session auth for curl](dev-session-auth.md) — test authed API endpoints without OIDC by inserting a sessions row and passing it as `Authorization: Bearer <sid>`.
 - [Onboarding tier ladder + deferrals](onboarding-tier-ladder.md) — caps→tier is an ordered gate chain; onboarding has no SSEG/VPP card so users cap at tier 4; bill bracket maps to kWh not Rand.
 - [Partner ecosystem & intent capture](wattbuddy-partners.md) — fixed catalogue served via API (never hardcoded in web); reseed must upsert on unique `name`, never wipe (intent FK cascades).
+- [Deploy build vs root build & vite PORT guard](deploy-build-vite-port.md) — deploy uses scoped per-artifact builds with env; vite configs must enforce PORT only when serving so root `pnpm run build` works; "Using Standby Build" failed builds are benign.
