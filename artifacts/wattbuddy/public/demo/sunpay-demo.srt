@@ -1,0 +1,60 @@
+1
+00:00:00,100 --> 00:00:03,350
+SunPay — solar that pays you back
+
+2
+00:00:03,400 --> 00:00:11,870
+Thabo · Linden · R1 568/mo
+
+3
+00:00:12,200 --> 00:00:22,860
+15 kWh of surplus solar — sent to the grid, uncredited
+
+4
+00:00:23,100 --> 00:00:32,220
+15 kWh/day × R0.80 × 30 = R359/mo left on the table
+
+5
+00:00:32,800 --> 00:00:43,410
+One tap: Eskom + SAPVIA. R1 568 → R3 921 at Grid Hero
+
+6
+00:00:44,200 --> 00:00:47,100
+Some are already further up the ladder
+
+7
+00:00:47,400 --> 00:00:55,610
+Naledi · Bishopscourt · R4 511/mo
+
+8
+00:00:55,900 --> 00:01:04,940
+The Brain reads tomorrow: peak window + 9% cloud cover
+
+9
+00:01:05,200 --> 00:01:15,680
+Battery at 96% all afternoon · dispatch ≈ R446/mo
+
+10
+00:01:16,000 --> 00:01:25,090
+Enrol the inverter she owns — Sunsynk + SolarEdge
+
+11
+00:01:25,200 --> 00:01:27,550
+And some haven't started yet
+
+12
+00:01:28,400 --> 00:01:35,350
+Sipho & Lerato · Midrand · no solar yet · R0
+
+13
+00:01:35,700 --> 00:01:45,550
+Up to R2 250/mo · bill R4 269 → ~R2 394
+
+14
+00:01:45,600 --> 00:01:54,050
+Installers + banks, pre-approved through SunPay
+
+15
+00:01:54,100 --> 00:01:59,560
+17 partners · Real AI · Every step earns
+

@@ -1,0 +1,26 @@
+{
+  "fps": 30,
+  "totalMs": 120000,
+  "sceneDurationsMs": { "title": 3000, "thabo": 41000, "trans1": 3000, "naledi": 38000, "trans2": 3000, "sipho": 26000, "outro": 6000 },
+  "sceneStartSec": { "title": 0, "thabo": 3, "trans1": 44, "naledi": 47, "trans2": 85, "sipho": 88, "outro": 114 },
+  "captionLeadSec": 0.2,
+  "captionTailSec": 0.3,
+  "vo": [
+    { "id": "vo01_title", "scene": "title", "startSec": 0.3, "durSec": 2.93, "caption": "SunPay — solar that pays you back" },
+    { "id": "vo02_thabo_b1", "scene": "thabo", "startSec": 3.6, "durSec": 7.97, "caption": "Thabo · Linden · R1 568/mo" },
+    { "id": "vo03_thabo_b2", "scene": "thabo", "startSec": 12.4, "durSec": 10.16, "caption": "15 kWh of surplus solar — sent to the grid, uncredited" },
+    { "id": "vo04_thabo_b3", "scene": "thabo", "startSec": 23.3, "durSec": 8.62, "caption": "15 kWh/day × R0.80 × 30 = R359/mo left on the table" },
+    { "id": "vo05_thabo_b4", "scene": "thabo", "startSec": 33.0, "durSec": 10.11, "caption": "One tap: Eskom + SAPVIA. R1 568 → R3 921 at Grid Hero" },
+    { "id": "vo06_trans1", "scene": "trans1", "startSec": 44.4, "durSec": 2.40, "caption": "Some are already further up the ladder" },
+    { "id": "vo07_naledi_b1", "scene": "naledi", "startSec": 47.6, "durSec": 7.71, "caption": "Naledi · Bishopscourt · R4 511/mo" },
+    { "id": "vo08_naledi_b2", "scene": "naledi", "startSec": 56.1, "durSec": 8.54, "caption": "The Brain reads tomorrow: peak window + 9% cloud cover" },
+    { "id": "vo09_naledi_b3", "scene": "naledi", "startSec": 65.4, "durSec": 9.98, "caption": "Battery at 96% all afternoon · dispatch ≈ R446/mo" },
+    { "id": "vo10_naledi_b4", "scene": "naledi", "startSec": 76.2, "durSec": 8.59, "caption": "Enrol the inverter she owns — Sunsynk + SolarEdge" },
+    { "id": "vo11_trans2", "scene": "trans2", "startSec": 85.4, "durSec": 1.85, "caption": "And some haven't started yet" },
+    { "id": "vo12_sipho_b1", "scene": "sipho", "startSec": 88.6, "durSec": 6.45, "caption": "Sipho & Lerato · Midrand · no solar yet · R0" },
+    { "id": "vo13_sipho_b2", "scene": "sipho", "startSec": 95.9, "durSec": 9.51, "caption": "Up to R2 250/mo · bill R4 269 → ~R2 394" },
+    { "id": "vo14_sipho_b3", "scene": "sipho", "startSec": 105.8, "durSec": 8.02, "caption": "Installers + banks, pre-approved through SunPay" },
+    { "id": "vo15_outro", "scene": "outro", "startSec": 114.3, "durSec": 4.96, "caption": "17 partners · Real AI · Every step earns" }
+  ],
+  "music": { "file": "public/audio/music/bed.mp3", "duckDb": -22, "fadeOutLastSec": 2 }
+}

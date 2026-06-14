@@ -6,3 +6,99 @@ id = "rfO-VsJVJuy1w5ho2gYtw"
 uri = "file://SUNPAY_APP_OVERVIEW.md"
 type = "text"
 title = "SunPay App Overview (Claude handoff)"
+
+[[outputs]]
+id = "2ViGxM9755fz6z1BhKS8H"
+uri = "file://artifacts/sunpay-demo/public/audio/vo/vo01_title.mp3"
+type = "audio"
+title = "vo01_title"
+
+[[outputs]]
+id = "RdFg6UpMobhTMfBfuP0fm"
+uri = "file://artifacts/sunpay-demo/public/audio/vo/vo02_thabo_b1.mp3"
+type = "audio"
+title = "vo02_thabo_b1"
+
+[[outputs]]
+id = "-JA_RkmGjtW71bzHQ4gxL"
+uri = "file://artifacts/sunpay-demo/public/audio/vo/vo03_thabo_b2.mp3"
+type = "audio"
+title = "vo03_thabo_b2"
+
+[[outputs]]
+id = "Pwac_j9j6M-RAnH6ZTPZC"
+uri = "file://artifacts/sunpay-demo/public/audio/vo/vo04_thabo_b3.mp3"
+type = "audio"
+title = "vo04_thabo_b3"
+
+[[outputs]]
+id = "JnWQ4QucInVIrAJ9Hc3Y4"
+uri = "file://artifacts/sunpay-demo/public/audio/vo/vo05_thabo_b4.mp3"
+type = "audio"
+title = "vo05_thabo_b4"
+
+[[outputs]]
+id = "MowGYK6KeylsvwFS663MA"
+uri = "file://artifacts/sunpay-demo/public/audio/vo/vo06_trans1.mp3"
+type = "audio"
+title = "vo06_trans1"
+
+[[outputs]]
+id = "592OujPYsZPjw0IpOVa_w"
+uri = "file://artifacts/sunpay-demo/public/audio/vo/vo07_naledi_b1.mp3"
+type = "audio"
+title = "vo07_naledi_b1"
+
+[[outputs]]
+id = "2lQ8IvVJvXbiDwKQSeALG"
+uri = "file://artifacts/sunpay-demo/public/audio/vo/vo08_naledi_b2.mp3"
+type = "audio"
+title = "vo08_naledi_b2"
+
+[[outputs]]
+id = "7zHDwq4KB9kzJbbdmJgSd"
+uri = "file://artifacts/sunpay-demo/public/audio/vo/vo09_naledi_b3.mp3"
+type = "audio"
+title = "vo09_naledi_b3"
+
+[[outputs]]
+id = "WfH0N0QHulXOI7UQdJAf0"
+uri = "file://artifacts/sunpay-demo/public/audio/vo/vo10_naledi_b4.mp3"
+type = "audio"
+title = "vo10_naledi_b4"
+
+[[outputs]]
+id = "Z8ObKZs1syRO3-DkZXHxL"
+uri = "file://artifacts/sunpay-demo/public/audio/vo/vo11_trans2.mp3"
+type = "audio"
+title = "vo11_trans2"
+
+[[outputs]]
+id = "J5ksB7jes3IkwwYZ_TRfH"
+uri = "file://artifacts/sunpay-demo/public/audio/vo/vo12_sipho_b1.mp3"
+type = "audio"
+title = "vo12_sipho_b1"
+
+[[outputs]]
+id = "66Ed18UntzB0sQVjfA3N0"
+uri = "file://artifacts/sunpay-demo/public/audio/vo/vo13_sipho_b2.mp3"
+type = "audio"
+title = "vo13_sipho_b2"
+
+[[outputs]]
+id = "rBOW28GEKtAjO6C4q-7ve"
+uri = "file://artifacts/sunpay-demo/public/audio/vo/vo14_sipho_b3.mp3"
+type = "audio"
+title = "vo14_sipho_b3"
+
+[[outputs]]
+id = "muq9X9DupGbarfaAdkOXc"
+uri = "file://artifacts/sunpay-demo/public/audio/vo/vo15_outro.mp3"
+type = "audio"
+title = "vo15_outro"
+
+[[outputs]]
+id = "IEtctgaK9LTMur6Ya_h-E"
+uri = "file://artifacts/sunpay-demo/public/audio/music/bed.mp3"
+type = "audio"
+title = "generated_music"

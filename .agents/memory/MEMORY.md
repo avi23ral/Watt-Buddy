@@ -3,3 +3,4 @@
 - [Tier model + next-gate/achieved mismatch](wattbuddy-tier-model.md) — `tierFromCaps` returns next-gate but TIER_DEFS/Brain templates/ledger assume achieved gate, so partial users show one rung too high.
 - [Partner ecosystem & intent capture](wattbuddy-partners.md) — fixed catalogue served via API (never hardcoded in web); reseed must upsert on unique `name`, never wipe (intent FK cascades).
 - [Deploy build vs root build & vite PORT guard](deploy-build-vite-port.md) — deploy uses scoped per-artifact builds with env; vite configs must enforce PORT only when serving so root `pnpm run build` works; "Using Standby Build" failed builds are benign.
+- [SunPay demo video](sunpay-demo-video.md) — locked real-simulator numbers, storyboard, render pipeline for the 2-min pitch demo (artifacts/sunpay-demo).

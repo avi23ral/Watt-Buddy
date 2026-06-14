@@ -1,0 +1,85 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+/* REPLACE THESE -- define your own palette and fonts for each video */
+:root {
+  --color-primary: #0B2E4F; /* Deep Karoo */
+  --color-secondary: #EFEAE0; /* Sand */
+  --color-accent: #1A7A5E; /* Veld Green */
+  --color-signal: #F4B43C; /* Highveld Gold */
+
+  --color-bg-light: #FAF8F3; /* Bone */
+  --color-bg-dark: #0B2E4F;
+  --color-bg-muted: #EFEAE0;
+
+  --color-text-primary: #2C2C2A; /* Coal */
+  --color-text-secondary: #0B2E4F;
+  --color-text-muted: #2C2C2A99;
+  --color-text-inverse: #FAF8F3;
+
+  --color-success: #1A7A5E;
+  --color-warning: #F4B43C;
+  --color-error: #C73E1D;
+
+  --font-display: 'Inter', sans-serif;
+  --font-body: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+@theme inline {
+  --color-primary: var(--color-primary);
+  --color-secondary: var(--color-secondary);
+  --color-accent: var(--color-accent);
+  --color-signal: var(--color-signal);
+  --color-bg-light: var(--color-bg-light);
+  --color-bg-dark: var(--color-bg-dark);
+  --color-bg-muted: var(--color-bg-muted);
+  --color-text-primary: var(--color-text-primary);
+  --color-text-secondary: var(--color-text-secondary);
+  --color-text-muted: var(--color-text-muted);
+  --color-text-inverse: var(--color-text-inverse);
+  --color-success: var(--color-success);
+  --color-warning: var(--color-warning);
+  --color-error: var(--color-error);
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+  --font-mono: var(--font-mono);
+
+  --text-xs: 0.75vw;
+  --text-xs--line-height: calc(1 / 0.75);
+  --text-sm: 0.875vw;
+  --text-sm--line-height: calc(1.25 / 0.875);
+  --text-base: 1vw;
+  --text-base--line-height: calc(1.5 / 1);
+  --text-lg: 1.125vw;
+  --text-lg--line-height: calc(1.75 / 1.125);
+  --text-xl: 1.25vw;
+  --text-xl--line-height: calc(1.75 / 1.25);
+  --text-2xl: 1.5vw;
+  --text-2xl--line-height: calc(2 / 1.5);
+  --text-3xl: 1.875vw;
+  --text-3xl--line-height: calc(2.25 / 1.875);
+  --text-4xl: 2.25vw;
+  --text-4xl--line-height: calc(2.5 / 2.25);
+  --text-5xl: 3vw;
+  --text-5xl--line-height: 1;
+  --text-6xl: 3.75vw;
+  --text-6xl--line-height: 1;
+  --text-7xl: 4.5vw;
+  --text-7xl--line-height: 1;
+  --text-8xl: 6vw;
+  --text-8xl--line-height: 1;
+  --text-9xl: 8vw;
+  --text-9xl--line-height: 1;
+}
+
+body {
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
