@@ -1,10 +1,12 @@
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
-import { useGetMe, useGetSimulationToday, useGetRecommendations } from "@workspace/api-client-react";
+import { useGetMe, useGetSimulationToday } from "@workspace/api-client-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { formatZar, formatPower } from "@/lib/format";
-import { NEXT_MOVE, stripTierPrefix } from "@/lib/ladder";
+import { stripTierPrefix } from "@/lib/ladder";
 import { Button } from "@/components/ui/button";
+import { BrainInsight } from "@/components/brain-insight";
+import { BrainForecast } from "@/components/brain-forecast";
 import {
   Area,
   CartesianGrid,
@@ -16,12 +18,11 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import { ArrowRight, ArrowUpRight, Loader2, Sun, Users, Zap } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Loader2, Sun, Users } from "lucide-react";
 
 export default function Home() {
   const { data: me, isLoading: meLoading } = useGetMe();
   const { data: simulation, isLoading: simLoading } = useGetSimulationToday();
-  const { data: recommendation } = useGetRecommendations();
 
   const monthlyZar = me?.headline.monthlySavingsZar ?? 0;
   const tier = me?.tier ?? 1;
@@ -68,8 +69,6 @@ export default function Home() {
   const greeting = pickGreeting();
   const isTop = tier >= totalTiers;
   const cleanTier = stripTierPrefix(tierLabel);
-  const nextMove = NEXT_MOVE[tier] ?? NEXT_MOVE[1]!;
-  const nextMoveUplift = recommendation?.estMonthlyUpliftZar ?? 0;
 
   return (
     <div className="p-6 lg:p-10 max-w-7xl mx-auto space-y-8">
@@ -141,6 +140,8 @@ export default function Home() {
               </Link>
             </div>
 
+            <BrainForecast />
+
             <EnergyChart intervals={simulation?.intervals ?? []} now={currentNow?.timestamp} />
 
             <div className="flex flex-wrap gap-4 text-xs">
@@ -152,28 +153,7 @@ export default function Home() {
         </Card>
 
         <div className="space-y-4">
-          <Card className="border-l-[3px] border-l-signal bg-signal/[0.06]">
-            <CardContent className="p-5 space-y-4">
-              <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.06em] text-primary">
-                <Zap className="h-3.5 w-3.5 text-signal" fill="currentColor" />
-                Your next move
-              </div>
-              <div className="space-y-2">
-                <h3 className="text-lg font-bold text-primary">{nextMove.title}</h3>
-                <p className="text-sm text-muted-foreground leading-relaxed">{nextMove.body}</p>
-                {!isTop && nextMoveUplift > 0 && (
-                  <div className="text-sm font-bold text-accent tabular-nums">
-                    Unlock {formatZar(nextMoveUplift, { showUnit: true })}
-                  </div>
-                )}
-              </div>
-              <Button asChild className="w-full bg-signal text-primary hover:bg-signal/90 font-bold" size="lg">
-                <Link href={isTop ? "/value-flow" : "/ladder"}>
-                  {isTop ? "View earnings detail" : "Start now"} <ArrowRight className="ml-2 h-4 w-4" />
-                </Link>
-              </Button>
-            </CardContent>
-          </Card>
+          <BrainInsight />
 
           <Card>
             <CardContent className="p-5 space-y-3">

@@ -28,6 +28,8 @@ tags:
     description: AI-generated upgrade nudges
   - name: Partners
     description: Tier-gated partner catalogue
+  - name: Brain
+    description: The SunPay Brain — narrated insights, forecast, and action ledger
 paths:
   /healthz:
     get:
@@ -370,6 +372,63 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PartnerList'
+
+  /brain/insight:
+    get:
+      tags: [Brain]
+      operationId: getBrainInsight
+      summary: Get the narrated Brain insight for the household's current tier
+      responses:
+        '200':
+          description: Brain insight
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BrainInsight'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+
+  /brain/tomorrow:
+    get:
+      tags: [Brain]
+      operationId: getBrainTomorrow
+      summary: Get tomorrow's peak-window forecast strip data
+      responses:
+        '200':
+          description: Tomorrow forecast
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BrainTomorrow'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
+
+  /brain/ledger:
+    get:
+      tags: [Brain]
+      operationId: getBrainLedger
+      summary: Get the household's recent Brain actions
+      responses:
+        '200':
+          description: Brain ledger
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BrainLedger'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorEnvelope'
 
 components:
   parameters:
@@ -947,3 +1006,75 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Partner'
+
+    BrainReasoning:
+      type: object
+      required: [inputs, math, confidence]
+      properties:
+        inputs:
+          type: array
+          items: { type: string }
+        math: { type: string }
+        confidence:
+          type: string
+          enum: [high, medium]
+
+    BrainInsight:
+      type: object
+      required:
+        - observation
+        - recommendation
+        - value_rand
+        - cta_label
+        - cta_action
+        - reasoning
+      properties:
+        observation: { type: string }
+        recommendation: { type: string }
+        value_rand: { type: number }
+        cta_label: { type: string }
+        cta_action: { type: string }
+        reasoning:
+          $ref: '#/components/schemas/BrainReasoning'
+
+    BrainTomorrow:
+      type: object
+      required: [peakWindow, expectedDispatchRand, cloudCoverPercent, generatedAt]
+      properties:
+        peakWindow:
+          type: object
+          required: [start, end]
+          properties:
+            start: { type: string }
+            end: { type: string }
+        expectedDispatchRand:
+          type: object
+          required: [low, high]
+          properties:
+            low: { type: number }
+            high: { type: number }
+        cloudCoverPercent: { type: number }
+        generatedAt: { type: string, format: date-time }
+
+    BrainLedgerEntry:
+      type: object
+      required: [id, timestamp, actionType, description, resultRand]
+      properties:
+        id: { type: string }
+        timestamp: { type: string, format: date-time }
+        actionType:
+          type: string
+          enum: [dispatch, shift, export, watch]
+        description: { type: string }
+        detailKwh:
+          type: [number, 'null']
+        resultRand: { type: number }
+
+    BrainLedger:
+      type: object
+      required: [entries]
+      properties:
+        entries:
+          type: array
+          items:
+            $ref: '#/components/schemas/BrainLedgerEntry'

@@ -173,3 +173,22 @@ export const recommendationsTable = pgTable(
 
 export type Recommendation = typeof recommendationsTable.$inferSelect;
 export type InsertRecommendation = typeof recommendationsTable.$inferInsert;
+
+export const brainActionsTable = pgTable(
+  "brain_actions",
+  {
+    id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+    householdId: varchar("household_id")
+      .notNull()
+      .references(() => householdsTable.id, { onDelete: "cascade" }),
+    timestamp: timestamp("timestamp", { withTimezone: true }).notNull(),
+    actionType: varchar("action_type", { length: 24 }).notNull(),
+    actionDetailKwh: numeric("action_detail_kwh", { precision: 10, scale: 3 }),
+    resultRand: numeric("result_rand", { precision: 10, scale: 2 }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("brain_actions_household_idx").on(t.householdId, t.timestamp)],
+);
+
+export type BrainAction = typeof brainActionsTable.$inferSelect;
+export type InsertBrainAction = typeof brainActionsTable.$inferInsert;

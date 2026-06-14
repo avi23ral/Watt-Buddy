@@ -11,6 +11,7 @@ import pointsRouter from "./points";
 import recommendationsRouter from "./recommendations";
 import referralsRouter from "./referrals";
 import partnersRouter from "./partners";
+import brainRouter from "./brain";
 
 const router: IRouter = Router();
 
@@ -26,5 +27,6 @@ router.use(pointsRouter);
 router.use(recommendationsRouter);
 router.use(referralsRouter);
 router.use(partnersRouter);
+router.use(brainRouter);
 
 export default router;

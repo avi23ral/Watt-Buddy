@@ -1,1 +1,2 @@
 - [Wattbuddy/SunPay tier model](wattbuddy-tier-model.md) — tiers derived from 7 ordered capability gates; L7 (vpp) is unreachable via any startingProfile, must set vpp directly to seed an L7 demo.
+- [SunPay Brain](wattbuddy-brain.md) — UI narration of simulator output as a named "AI"; voice contract (lead with number, end with action+Rand), tier ledger gating, how to curl authed endpoints.

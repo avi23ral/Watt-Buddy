@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useGetValueFlow } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { formatZar } from "@/lib/format";
+import { BrainLedger } from "@/components/brain-ledger";
 import { Loader2 } from "lucide-react";
 
 type Horizon = "month" | "5yr";
@@ -139,6 +140,8 @@ export default function ValueFlow() {
           </Card>
         ))}
       </div>
+
+      <BrainLedger />
 
       <Card className="bg-muted/30">
         <CardContent className="p-6">

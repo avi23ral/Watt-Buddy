@@ -22,15 +22,22 @@ _Replace the heading above with the project's name, and this line with one sente
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- DB schema (source of truth): `lib/db/src/schema/wattbuddy.ts`
+- API contract (source of truth): `lib/api-spec/openapi.yaml` → codegen produces Zod schemas + React Query hooks
+- API server routes: `artifacts/api-server/src/routes/` (registered in `routes/index.ts`)
+- SunPay Brain narration backend: `artifacts/api-server/src/brain/` (`templates.ts`, `engine.ts`, `forecast.ts`, `ledger.ts`)
+- Web app: `artifacts/wattbuddy/src/` (pages in `pages/`, shared UI in `components/`)
+- Theme tokens: `artifacts/wattbuddy/src/index.css` — `primary` = Karoo navy, `signal` = Highveld Gold (CTA/cash), `accent` = Veld Green (earned)
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- The "SunPay Brain" is a narration layer, not ML/LLM — it interpolates numbers from the simulator at request time and never modifies calc logic. See `.agents/memory/wattbuddy-brain.md`.
+- Auth is Replit OIDC; there is no dev-login route. `authMiddleware` skips token refresh when `expires_at` is in the future.
+- Icons: lucide-react only (no @tabler).
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+SunPay is a South African Eskom Homeflex prosumer web app with a financial-product tone. It helps solar/battery households see and grow the Rand value of their energy: a simulator-driven dashboard, a value-flow (earnings) view, and the "SunPay Brain" — a calm, named narration layer that surfaces the user's next best move, a tomorrow forecast strip, "why this?" reasoning, and a monthly ledger of what the Brain did for them.
 
 ## User preferences
 
