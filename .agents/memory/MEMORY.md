@@ -1,0 +1,1 @@
+- [Wattbuddy/SunPay tier model](wattbuddy-tier-model.md) — tiers derived from 7 ordered capability gates; L7 (vpp) is unreachable via any startingProfile, must set vpp directly to seed an L7 demo.

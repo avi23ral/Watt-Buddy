@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Slider } from "@/components/ui/slider";
 import { Home, Zap, Battery, ZapOff, Loader2, CheckCircle2 } from "lucide-react";
+import { formatZar } from "@/lib/format";
 import { useToast } from "@/hooks/use-toast";
 
 export default function Onboarding() {
@@ -162,7 +163,7 @@ export default function Onboarding() {
                     <CheckCircle2 className="h-4 w-4 text-[#1A7A5E] mt-0.5 shrink-0" />
                     <div className="text-sm">
                       <div className="font-semibold text-[#1A7A5E]">Code accepted</div>
-                      <div className="text-muted-foreground">You'll earn <span className="font-semibold text-foreground tabular-nums">R1,000</span> when you reach L7 (Dispatchable + VPP enrolled).</div>
+                      <div className="text-muted-foreground">You'll earn <span className="font-semibold text-foreground tabular-nums">{formatZar(1000)}</span> when you reach L7 (Dispatchable + VPP enrolled).</div>
                     </div>
                   </div>
                 )}

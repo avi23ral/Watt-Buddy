@@ -1,0 +1,291 @@
+Goal: a focused polish pass to fix every credibility-undermining issue 
+in the current SunPay app before we add new features. No new pages, no 
+new endpoints, no new data model changes — just corrections to what's 
+already there. The criterion for every change below is "would a South 
+African energy-industry judge in a pitch room notice this?" — if yes, 
+fix it.
+
+The full app context is in /docs/sunpay-overview.md (or infer from the 
+codebase). The brand system is Deep Karoo #0B2E4F primary, Highveld 
+Gold #F4B43C signal/CTA, Veld Green #1A7A5E earned states, Bone 
+#FAF8F3 background.
+
+Fix these issues in order:
+
+A — DATA AND CONSISTENCY ERRORS
+
+A1. Johannesburg is in Gauteng, not North West. Anywhere in the demo 
+data or default profile that pairs "Johannesburg" with "North West", 
+change North West to Gauteng. Audit the seed data and any hardcoded 
+defaults in onboarding.tsx, settings.tsx, and the simulator's 
+province-to-irradiance map. Linden, Bryanston, Midrand, Houghton, 
+Sandton — all Gauteng.
+
+A2. Solar/battery defaults are inconsistent across screens. The 
+landing page hero shows "SOLAR ARRAY 4.8 kWp" but the Settings page 
+defaults to "10" for both Solar (kW) and Battery (kWh). Pick one 
+canonical demo household profile and use it everywhere it appears 
+pre-onboarding. Recommended: 6 kWp solar, 10 kWh battery, 1800 kWh/mo 
+consumption, Linden / Gauteng. Update the landing page hero, the 
+Settings defaults, any sample data in the onboarding preview, and 
+any chart axis labels that refer to system size.
+
+A3. The ladder page shows R 4 888/mo on every single rung. This is 
+the most credibility-undermining bug in the app. Replace with 
+incremental per-rung values that ADD UP to the user's current total. 
+Use these defaults for an L7 Grid Hero user earning R 4 888/mo:
+  - L1 Joiner: R 0 (foundation, no direct earning)
+  - L2 Connected: + R 80/mo  (smart meter visibility)
+  - L3 Producer: + R 1 100/mo (self-consumption savings)
+  - L4 Registered: + R 700/mo (Homeflex export credits)
+  - L5 Storer: + R 1 200/mo (peak-shifting arbitrage)
+  - L6 Dispatchable: + R 950/mo (dispatch revenue share)
+  - L7 Grid Hero: + R 858/mo (VPP capacity payments)
+  Total: R 4 888/mo
+Each rung should display the incremental "+ R [X]/mo" in the right 
+column, not the user's grand total. Greyed-out (locked) rungs show 
+the potential uplift in a slightly faded weight. Make the math 
+configurable in lib/ladder.ts (or wherever ladder data lives) so the 
+incrementals can be tuned later.
+
+A4. Greeting placeholder. The home screen shows "Good evening, 
+there" — "there" is an unresolved variable. Add a graceful fallback: 
+if firstName is null/empty/undefined, show just "Good evening." (no 
+comma, no placeholder). When firstName is present, "Good evening, 
+[firstName]."
+
+A5. Province/location string. The home screen subtitle currently 
+reads "Johannesburg · North West · Level 7 of 7 · L7 Grid Hero" — 
+four pieces of metadata is too many, and one of them duplicates 
+(Level 7 of 7 = L7 Grid Hero). Compress to two lines:
+  Line 1: "Johannesburg, Gauteng" (suburb, province with comma — not 
+  middot)
+  Line 2: "Grid Hero · Level 7" (tier name with level as suffix)
+
+B — NUMBER FORMATTING
+
+B1. Pick one currency format and use it everywhere. The SA convention 
+is space-separated thousands: "R 4 888". The app currently mixes "R 
+4 888" (correct, on home), "R4,888" (top-right header), "R 12 220/mo" 
+(home right rail). Standardise everything to "R 4 888" format. Build 
+a single utility function formatZAR(amount: number, opts?: 
+{ showUnit?: boolean }) that returns "R 4 888" or "R 4 888/mo" and 
+use it everywhere a Rand value appears. Audit every component for 
+direct currency rendering and replace with formatZAR().
+
+B2. kWh/kWp/kVA spacing. Use a non-breaking thin space between number 
+and unit consistently: "4.8 kWp" not "4.8kWp" or "4.8 kWp" (regular 
+space). Add a formatPower utility and apply it everywhere a power 
+unit is rendered.
+
+B3. Tabular numerals. Every component that displays a currency or 
+kWh number must use font-variant-numeric: tabular-nums in its CSS. 
+Audit the codebase and add this to the relevant text utility classes 
+(or to the formatZAR-rendering component).
+
+C — HOME SCREEN HIERARCHY
+
+C1. The "Earned this month" card is the hero number but currently 
+visually competes with two equal-weight peers (Available now, Peak 
+solar today). Promote it. Either:
+  (a) Make the Earned card span 2 columns of a 3-column grid, with 
+      Available and Peak solar stacked into the third column at half 
+      height each; OR
+  (b) Lift "Earned this month" out of a card entirely and render as 
+      a large unframed number above a row of the two smaller KPI 
+      cards.
+Recommended: option (b). The hero deserves to be the hero.
+
+C2. The three KPI cards have inconsistent metadata patterns. Pick 
+one: label at top (12px caps, secondary text colour), big number 
+in middle, one line of context underneath in 12px secondary. Apply 
+to all KPI cards. Remove the inconsistent decorative dots and 
+"Now: 1.0 kW" sub-lines unless they're semantically meaningful.
+
+C3. The "next move" card is state-broken. For an L7 user with all 
+gates unlocked, it currently says "Join the SunPay VPP" — which makes 
+no sense because they ARE in the VPP. Add tier-aware next-move 
+content (this is preparatory for the Brain prompt that comes later):
+  - L1 → "Verify your Eskom account"
+  - L2 → "Add your smart meter"
+  - L3 → "Register with SSEG"
+  - L4 → "Add battery storage"
+  - L5 → "Connect your inverter"
+  - L6 → "Enrol in the VPP"
+  - L7 → "Tomorrow's peak: 17:30–19:30 · pre-authorise dispatch to 
+    earn 3× rate"
+For the demo, hardcode these — the proper Brain implementation will 
+replace this in a later sprint, but for now an L7 user should see a 
+plausible operational next-move, not an onboarding one.
+
+C4. The "Your earning power" right-rail strip currently shows 
+"NOW R 4 888/mo → AT GRID HERO R 12 220/mo" even when the user IS 
+at Grid Hero. For L7 users, reframe this strip to:
+  Heading: "You're at the top"
+  Sub: "Top 12% of [suburb] households · max tier reached"
+  Below: a small "See how you compare" link
+For L1-L6 users, keep the current "NOW → AT GRID HERO" framing.
+
+D — LADDER PAGE COPY
+
+D1. Step titles currently double-prefix: "Step 1: L1 Joiner". Drop 
+the L1/L2/L3 from user-facing copy. Show just "Step 1: Joiner", 
+"Step 2: Connected", etc. The L1/L2 labels can stay as internal 
+metadata.
+
+D2. Standardise rung descriptions to one structure: 
+"[State]. [What it unlocks]." Examples:
+  - L1: "Eskom account linked. Foundation for everything below."
+  - L2: "Smart meter installed. Real interval data flows in."
+  - L3: "Solar producing. Self-consumption cuts your daytime bill."
+  - L4: "SSEG-registered. Export credits start landing on your bill."
+  - L5: "Battery installed. Shift consumption out of peak windows."
+  - L6: "Inverter connected. We can call your battery during peak 
+    events."
+  - L7: "Enrolled in the VPP. Earning at every peak event."
+Drop "Dispatchable inverter." and "Battery installed." style 
+telegraphic openings — use full sentences throughout for consistency.
+
+D3. The "currently earning" card at the top of the ladder page has 
+duplicated information: "You're at the top of the ladder — Grid 
+Hero." appears alongside "Step 7 of 7 complete · 100%". Pick one. 
+Recommended: keep "You're at the top — Grid Hero" as the headline, 
+drop the "Step 7 of 7 complete · 100%" since the green progress bar 
+already conveys completion visually.
+
+E — VALUE FLOW PAGE
+
+E1. The Eskom column showing "-R 2 568" as a headline number makes 
+Eskom look like the loser of the SunPay economic model. This is a 
+sitting target for hostile pitch questions. Fix it in two ways:
+
+  (i) Add a time-horizon toggle at the top of the Value Flow page: 
+      "This month" / "5-year view". Default to "5-year view" for 
+      the demo. In 5-year view, Eskom's column is NET POSITIVE 
+      because deferred grid capex and avoided OCGT diesel costs 
+      outweigh lost retail margin. Use these illustrative numbers:
+        5-year view, Eskom column:
+        - Avoided peaker generation cost: + R 93 900
+        - Deferred grid reinforcement: + R 18 400  (NEW line item)
+        - Avoided load-shedding penalties: + R 4 200  (NEW line item)
+        - Lost retail margin: - R 84 600
+        - Net value: + R 31 900
+      In "This month" view, keep the current monthly numbers but 
+      add one new positive line:
+        - Deferred grid capex (this month's share): + R 305
+      
+  (ii) Update the Assumptions block at the bottom to mention both 
+       horizons:
+        "5-year view includes deferred grid capex (~R 18 000/
+        household) and avoided load-shedding penalties."
+
+E2. Value Flow page subtitle currently says "The tri-sided monthly 
+economics." Robotic. Rewrite to:
+  "How every Rand moves through SunPay each month."
+
+E3. Card titles "You / SunPay / Eskom" — rename for clarity in pitch 
+context to "Your household / SunPay (us) / Eskom (the utility)". 
+Helps the first-time viewer.
+
+F — SETTINGS PAGE
+
+F1. The Capabilities Checklist uses ALL CAPS for the capability 
+labels (ESKOM ACCOUNT, SMART METER, SOLAR). Switch to sentence case 
+to match the rest of the app:
+  - "Eskom account"
+  - "Smart meter"
+  - "Solar PV"
+  - "SSEG registration"
+  - "Battery storage"
+  - "Dispatchable inverter"
+  - "VPP enrolment"
+
+F2. Save Changes button — confirm it's currently Deep Karoo navy 
+(it should be). The Highveld Gold CTA colour is reserved for 
+acquisition/earning CTAs ("See what you'd earn", "Start now", "Get 
+paid"); administrative actions like Save get the navy treatment. 
+Audit the rest of the app for any place a navy button has been 
+incorrectly styled gold, or vice versa.
+
+G — LANDING PAGE
+
+G1. Duplicate logo. The top-left nav shows the SunPay sun-glyph + 
+wordmark, and then the hero section repeats the same lockup as a 
+heading above "Your solar should be earning." Remove the duplicate — 
+the hero should be the headline ("Your solar should be earning.") 
+with no second logo. The nav lockup is enough.
+
+G2. The sub-paragraph buries an important message: "No solar yet? 
+We get you there." is the call-to-action for the L1 funnel and 
+shouldn't be hidden at the end of a sentence. Lift it out as a 
+secondary text link below the primary CTA:
+  Primary: "See what you'd earn" (gold button)
+  Below: "No solar yet? See your install path →" (text link)
+The text link is what activates Sipho & Lerato personas later.
+
+G3. Stat row consistency. The bottom row shows "AVG. EARNED · 
+HOMES PAID · VERIFIED" with inconsistent punctuation (AVG. has a 
+period; HOMES PAID and VERIFIED don't). Drop the period from AVG. 
+Also reconsider "HOMES PAID — 2,140 and counting" — for a demo, 
+this invites "is that real?" questions. Replace with something 
+verifiable:
+  "AVG EARNED — R 847/mo (typical household)"
+  "ELIGIBLE — 2.1M SA solar households"  
+  "VERIFIED — built on Eskom Homeflex tariff"
+
+G4. Footer line "© SunPay — paying South African homes for their 
+solar." is cluttered. Simplify to just:
+  Left: "© SunPay 2026"
+  Right: "Built on Eskom Homeflex tariff"
+
+H — NAVIGATION AND PERSISTENT UI
+
+H1. Log Out is a full sidebar nav item — unusual for consumer 
+apps. Move it: keep the U avatar in the top-right and put a small 
+"Log out" item in the dropdown menu under it. Remove Log Out from 
+the left sidebar nav. The freed slot can stay empty; we'll fill it 
+with "Refer" or "Help" later.
+
+H2. Top-right header "EARNED R4,888" uses comma format conflicting 
+with the rest of the app. Fix using the new formatZAR() utility. 
+Also add a time qualifier: change to "EARNED THIS MONTH · R 4 888".
+
+I — TONE-OF-VOICE PASS
+
+I1. Audit all microcopy and rewrite to match the SunPay voice 
+(direct, numerical, calm, second-person, no exclamation marks, no 
+"buddy" language, no emoji in product copy). Specific phrases to 
+hunt for and rewrite:
+  - "Welcome back" / "Welcome!" → "Good evening" / "Good morning"
+  - any exclamation marks in product copy → drop them
+  - "Tap to claim your daily bonus" → "R 12 credited today. Tap to 
+    view."
+  - "Keep your streak alive!" → "5 days exported. Steady."
+  - any "buddy" / "champ" / "hero" language outside the actual 
+    "Grid Hero" tier name → remove
+
+I2. The Value Flow page Eskom net value sub-line says "Net Value" 
+in title case. Use sentence case ("Net value") to match the rest of 
+the app.
+
+CONSTRAINTS
+
+DO NOT:
+- Add any new pages, endpoints, or data model changes
+- Rename the artifacts/wattbuddy/ folder or related internal 
+  identifiers (per the project doc, these are deliberate)
+- Touch the simulator or value-flow calculation logic — just the 
+  presentation of their outputs
+- Add new dependencies
+- Touch the auth flow or Replit Auth integration
+
+OUTPUT
+
+When done, share:
+1. A short changelog of what was fixed (file paths + one line per 
+   change), grouped by section A-I above
+2. Screenshots of: the home screen, ladder page, value flow page, 
+   settings page, and landing page — all with the new formatting
+3. Confirmation that `pnpm typecheck` passes with zero errors
+4. A note on anything you couldn't fix or had to defer (e.g. if a 
+   change required structural work beyond the scope above)

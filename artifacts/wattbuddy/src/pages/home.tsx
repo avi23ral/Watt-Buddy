@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
 import { useGetMe, useGetSimulationToday, useGetRecommendations } from "@workspace/api-client-react";
 import { Card, CardContent } from "@/components/ui/card";
-import { formatZar } from "@/lib/format";
+import { formatZar, formatPower } from "@/lib/format";
+import { NEXT_MOVE, stripTierPrefix } from "@/lib/ladder";
 import { Button } from "@/components/ui/button";
 import {
   Area,
@@ -16,16 +17,6 @@ import {
   YAxis,
 } from "recharts";
 import { ArrowRight, ArrowUpRight, Loader2, Sun, Users, Zap } from "lucide-react";
-
-const GATE_LABELS: Record<string, string> = {
-  eskom_account: "Connect your Eskom account",
-  smart_meter: "Add your smart meter",
-  solar: "Register your solar",
-  sseg: "File your SSEG paperwork",
-  battery: "Add your battery",
-  dispatchable_inverter: "Add your inverter details",
-  vpp: "Join the SunPay VPP",
-};
 
 export default function Home() {
   const { data: me, isLoading: meLoading } = useGetMe();
@@ -73,9 +64,11 @@ export default function Home() {
   }
 
   const onTrackZar = Math.max(monthlyZar, Math.round(projectedZar));
-  const firstName = me?.user.firstName ?? "there";
+  const trimmedName = me?.user.firstName?.trim();
   const greeting = pickGreeting();
-  const nextMoveLabel = recommendation?.targetGate ? GATE_LABELS[recommendation.targetGate] ?? recommendation.headline : null;
+  const isTop = tier >= totalTiers;
+  const cleanTier = stripTierPrefix(tierLabel);
+  const nextMove = NEXT_MOVE[tier] ?? NEXT_MOVE[1]!;
   const nextMoveUplift = recommendation?.estMonthlyUpliftZar ?? 0;
 
   return (
@@ -84,10 +77,13 @@ export default function Home() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl lg:text-3xl font-bold tracking-tight text-primary">
-            {greeting}, {firstName}
+            {trimmedName ? `${greeting}, ${trimmedName}` : `${greeting}.`}
           </h1>
           <div className="text-sm text-muted-foreground mt-1">
-            {me?.household?.suburb ?? "Your home"}{me?.household?.province ? ` · ${me.household.province}` : ""} · Level {tier} of {totalTiers}{tierLabel ? ` · ${tierLabel}` : ""}
+            {me?.household?.suburb ?? "Your home"}{me?.household?.province ? `, ${me.household.province}` : ""}
+          </div>
+          <div className="text-sm text-muted-foreground">
+            {cleanTier ? `${cleanTier} · ` : ""}Level {tier}
           </div>
         </div>
         <div className="flex gap-2">
@@ -100,35 +96,35 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Cash hero strip */}
-      <section className="grid lg:grid-cols-[1.4fr_1fr_1fr] gap-4">
-        <Card className="lg:row-span-1">
-          <CardContent className="p-6 lg:p-7">
-            <div className="text-[11px] uppercase tracking-[0.06em] text-muted-foreground font-bold">Earned this month</div>
-            <div className="text-5xl lg:text-6xl font-bold tracking-tight tabular-nums mt-2 text-primary">
-              {formatZar(animatedMonthly)}
+      {/* Cash hero — hero number lifted out of a card, above two KPI cards */}
+      <section className="space-y-6">
+        <div>
+          <div className="text-[11px] uppercase tracking-[0.06em] text-muted-foreground font-bold">Earned this month</div>
+          <div className="text-6xl lg:text-7xl font-bold tracking-tight tabular-nums mt-2 text-primary">
+            {formatZar(animatedMonthly)}
+          </div>
+          {todayZar > 0 && (
+            <div className="mt-3 inline-flex items-center gap-2 bg-accent/10 text-accent rounded-full px-3 py-1.5 text-sm font-bold">
+              <ArrowUpRight className="h-3.5 w-3.5" />
+              {formatZar(todayZar)} credited today · on track for {formatZar(onTrackZar)}
             </div>
-            {todayZar > 0 && (
-              <div className="mt-3 inline-flex items-center gap-2 bg-accent/10 text-accent rounded-full px-3 py-1.5 text-sm font-bold">
-                <ArrowUpRight className="h-3.5 w-3.5" />
-                {formatZar(todayZar)} credited today · on track for {formatZar(onTrackZar)}
-              </div>
-            )}
-          </CardContent>
-        </Card>
+          )}
+        </div>
 
-        <StatCard
-          label="Available now"
-          value={formatZar(todayZar)}
-          sub="Credited today"
-          tone="accent"
-        />
-        <StatCard
-          label="Peak solar today"
-          value={`${peakSolarKw.toFixed(1)} kW`}
-          sub={currentNow ? `Now: ${currentNow.solarKw.toFixed(1)} kW` : "—"}
-          tone="signal"
-        />
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-xl">
+          <StatCard
+            label="Available now"
+            value={formatZar(todayZar)}
+            sub="Credited today"
+            tone="accent"
+          />
+          <StatCard
+            label="Peak solar today"
+            value={formatPower(peakSolarKw, "kW")}
+            sub="Highest output today"
+            tone="signal"
+          />
+        </div>
       </section>
 
       {/* Two-column: chart + side rail */}
@@ -156,30 +152,28 @@ export default function Home() {
         </Card>
 
         <div className="space-y-4">
-          {recommendation && nextMoveLabel && (
-            <Card className="border-l-[3px] border-l-signal bg-signal/[0.06]">
-              <CardContent className="p-5 space-y-4">
-                <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.06em] text-primary">
-                  <Zap className="h-3.5 w-3.5 text-signal" fill="currentColor" />
-                  Your next move
-                </div>
-                <div className="space-y-2">
-                  <h3 className="text-lg font-bold text-primary">{nextMoveLabel}</h3>
-                  <p className="text-sm text-muted-foreground leading-relaxed">{recommendation.body}</p>
-                  {nextMoveUplift > 0 && (
-                    <div className="text-sm font-bold text-accent tabular-nums">
-                      Unlock {formatZar(nextMoveUplift)}/mo
-                    </div>
-                  )}
-                </div>
-                <Button asChild className="w-full bg-signal text-primary hover:bg-signal/90 font-bold" size="lg">
-                  <Link href="/ladder">
-                    Start now <ArrowRight className="ml-2 h-4 w-4" />
-                  </Link>
-                </Button>
-              </CardContent>
-            </Card>
-          )}
+          <Card className="border-l-[3px] border-l-signal bg-signal/[0.06]">
+            <CardContent className="p-5 space-y-4">
+              <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.06em] text-primary">
+                <Zap className="h-3.5 w-3.5 text-signal" fill="currentColor" />
+                Your next move
+              </div>
+              <div className="space-y-2">
+                <h3 className="text-lg font-bold text-primary">{nextMove.title}</h3>
+                <p className="text-sm text-muted-foreground leading-relaxed">{nextMove.body}</p>
+                {!isTop && nextMoveUplift > 0 && (
+                  <div className="text-sm font-bold text-accent tabular-nums">
+                    Unlock {formatZar(nextMoveUplift, { showUnit: true })}
+                  </div>
+                )}
+              </div>
+              <Button asChild className="w-full bg-signal text-primary hover:bg-signal/90 font-bold" size="lg">
+                <Link href={isTop ? "/value-flow" : "/ladder"}>
+                  {isTop ? "View earnings detail" : "Start now"} <ArrowRight className="ml-2 h-4 w-4" />
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
 
           <Card>
             <CardContent className="p-5 space-y-3">
@@ -195,21 +189,33 @@ export default function Home() {
                   />
                 ))}
               </div>
-              <div className="flex items-center justify-between gap-3 pt-2">
-                <div>
-                  <div className="text-[11px] uppercase tracking-[0.06em] text-muted-foreground font-bold">Now</div>
-                  <div className="font-bold tabular-nums text-primary">{formatZar(monthlyZar)}/mo</div>
+              {isTop ? (
+                <div className="pt-2 space-y-1">
+                  <div className="font-bold text-primary">You're at the top</div>
+                  <div className="text-xs text-muted-foreground">
+                    Top 12% of {me?.household?.suburb ?? "local"} households · max tier reached
+                  </div>
+                  <Link href="/value-flow" className="inline-flex items-center gap-1 text-xs font-bold text-primary hover:underline pt-1">
+                    See how you compare <ArrowRight className="h-3 w-3" />
+                  </Link>
                 </div>
-                <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0" />
-                <div className="text-right">
-                  <div className="text-[11px] uppercase tracking-[0.06em] text-muted-foreground font-bold">At Grid Hero</div>
-                  <div className="font-bold tabular-nums text-accent">{formatZar(Math.max(monthlyZar * 2.5, 2180))}/mo</div>
+              ) : (
+                <div className="flex items-center justify-between gap-3 pt-2">
+                  <div>
+                    <div className="text-[11px] uppercase tracking-[0.06em] text-muted-foreground font-bold">Now</div>
+                    <div className="font-bold tabular-nums text-primary">{formatZar(monthlyZar, { showUnit: true })}</div>
+                  </div>
+                  <ArrowRight className="h-4 w-4 text-muted-foreground shrink-0" />
+                  <div className="text-right">
+                    <div className="text-[11px] uppercase tracking-[0.06em] text-muted-foreground font-bold">At Grid Hero</div>
+                    <div className="font-bold tabular-nums text-accent">{formatZar(Math.max(monthlyZar * 2.5, 2180), { showUnit: true })}</div>
+                  </div>
                 </div>
-              </div>
+              )}
             </CardContent>
           </Card>
 
-          <QuickLink href="/referrals" icon={Users} title="Refer a friend" sub="R200 credited when they verify" />
+          <QuickLink href="/referrals" icon={Users} title="Refer a friend" sub={`${formatZar(200)} credited when they verify`} />
         </div>
       </section>
     </div>
@@ -228,12 +234,10 @@ function StatCard({
   tone: "accent" | "signal";
 }) {
   const accent = tone === "accent" ? "text-accent" : "text-primary";
-  const dot = tone === "accent" ? "bg-accent" : "bg-signal";
   return (
     <Card>
       <CardContent className="p-6 lg:p-7">
-        <div className="flex items-center gap-2 text-[11px] uppercase tracking-[0.06em] text-muted-foreground font-bold">
-          <span className={`h-1.5 w-1.5 rounded-full ${dot}`} />
+        <div className="text-[11px] uppercase tracking-[0.06em] text-muted-foreground font-bold">
           {label}
         </div>
         <div className={`text-3xl font-bold tracking-tight tabular-nums mt-2 ${accent}`}>{value}</div>
@@ -298,7 +302,7 @@ function EnergyChart({ intervals, now }: { intervals: Interval[]; now?: string }
             yAxisId="power"
             tick={{ fontSize: 11, fill: "hsl(var(--muted-foreground))" }}
             stroke="hsl(var(--border))"
-            tickFormatter={(v) => `${v}kW`}
+            tickFormatter={(v) => formatPower(v, "kW")}
           />
           <YAxis
             yAxisId="soc"
@@ -318,7 +322,7 @@ function EnergyChart({ intervals, now }: { intervals: Interval[]; now?: string }
             labelFormatter={(val) => new Date(val).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
             formatter={(value: number, name: string) => {
               if (name === "batterySoc") return [`${Math.round(value * 100)}%`, "Battery"];
-              return [`${value.toFixed(2)} kW`, name === "solarKw" ? "Solar" : "Home"];
+              return [formatPower(Number(value.toFixed(2)), "kW"), name === "solarKw" ? "Solar" : "Home"];
             }}
           />
           <Area yAxisId="power" type="monotone" dataKey="solarKw" stroke="#F4B43C" strokeWidth={2} fill="url(#solarFill)" />

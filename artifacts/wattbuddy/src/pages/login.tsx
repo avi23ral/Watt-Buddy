@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "@workspace/replit-auth-web";
 import { Redirect } from "wouter";
 import { Button } from "@/components/ui/button";
+import { formatZar } from "@/lib/format";
 import { ArrowRight, ShieldCheck } from "lucide-react";
 
 export default function Login() {
@@ -26,8 +27,6 @@ export default function Login() {
       <main className="flex-1 flex items-center px-6 lg:px-10 py-8 lg:py-10">
         <div className="w-full max-w-6xl mx-auto grid lg:grid-cols-[1fr_1.05fr] gap-10 lg:gap-14 items-center">
           <div className="flex flex-col gap-6 max-w-xl">
-            <Logo size="xl" />
-
             <div className="inline-flex items-center gap-2 self-start bg-primary/[0.06] text-primary rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-[0.06em]">
               <span className="h-1.5 w-1.5 rounded-full bg-signal" />
               Built on Eskom Homeflex
@@ -42,7 +41,7 @@ export default function Login() {
             </h1>
 
             <p className="text-lg text-muted-foreground leading-snug max-w-md">
-              SunPay shows you exactly what your home earns every month — credited on your Eskom bill, verified to the kilowatt-hour. No solar yet? We get you there.
+              SunPay shows you exactly what your home earns every month — credited on your Eskom bill, verified to the kilowatt-hour.
             </p>
 
             <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 pt-1">
@@ -60,10 +59,19 @@ export default function Login() {
               </div>
             </div>
 
+            <button
+              type="button"
+              onClick={() => login()}
+              className="self-start inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
+            >
+              No solar yet? See your install path
+              <ArrowRight className="h-3.5 w-3.5" />
+            </button>
+
             <dl className="grid grid-cols-3 gap-4 pt-4 border-t border-border/60">
-              <Stat label="Avg. earned" value="R847" sub="/month" />
-              <Stat label="Homes paid" value="2,140" sub="and counting" />
-              <Stat label="Verified" value="100%" sub="on Eskom" />
+              <Stat label="Avg earned" value={`${formatZar(847)}/mo`} sub="typical household" />
+              <Stat label="Eligible" value="2.1M" sub="SA solar homes" />
+              <Stat label="Verified" value="Homeflex" sub="Eskom tariff" />
             </dl>
           </div>
 
@@ -73,8 +81,8 @@ export default function Login() {
 
       <footer className="border-t border-border/60">
         <div className="max-w-6xl mx-auto px-6 lg:px-10 py-3 flex flex-col sm:flex-row gap-2 justify-between text-[11px] text-muted-foreground">
-          <span>© SunPay — paying South African homes for their solar.</span>
-          <span>Pricing transparency · Built on Eskom Homeflex tariff</span>
+          <span>© SunPay 2026</span>
+          <span>Built on Eskom Homeflex tariff</span>
         </div>
       </footer>
     </div>
@@ -139,7 +147,7 @@ function EnergyFlowVisual() {
           </div>
           <div className="text-right">
             <div className="text-[11px] uppercase tracking-[0.06em] text-muted-foreground font-bold">Available now</div>
-            <div className="text-lg font-bold text-accent tabular-nums">R34 today</div>
+            <div className="text-lg font-bold text-accent tabular-nums">{formatZar(34)} today</div>
           </div>
         </div>
       </div>
@@ -164,7 +172,7 @@ function CashCounter({ target }: { target: number }) {
   }, [target]);
   return (
     <div className="text-4xl font-bold tracking-tight tabular-nums text-primary">
-      R{value.toLocaleString()}
+      {formatZar(value)}
     </div>
   );
 }
@@ -202,7 +210,7 @@ function SankeySvg() {
           SOLAR ARRAY
         </text>
         <text x="43" y="78" textAnchor="middle" fontSize="10" fill={karoo} className="tabular-nums" fontWeight="500">
-          4.8 kWp
+          6 kWp
         </text>
       </g>
 
@@ -274,7 +282,7 @@ function SankeySvg() {
           CREDITED
         </text>
         <text x="10" y="28" fontSize="14" fill={karoo} fontWeight="700" className="tabular-nums">
-          R847
+          {formatZar(847)}
         </text>
       </g>
       <text x="190" y="266" fontSize="9" fill={karoo} fontWeight="700" letterSpacing="0.5" textAnchor="middle">

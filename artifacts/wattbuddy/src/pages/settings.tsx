@@ -24,6 +24,16 @@ import { Loader2, Check, X, LogOut, RotateCcw } from "lucide-react";
 import { Province, StartingProfile } from "@workspace/api-client-react";
 import { useToast } from "@/hooks/use-toast";
 
+const CAPABILITY_LABELS: Record<string, string> = {
+  eskom_account: "Eskom account",
+  smart_meter: "Smart meter",
+  solar: "Solar PV",
+  sseg: "SSEG registration",
+  battery: "Battery storage",
+  dispatchable_inverter: "Dispatchable inverter",
+  vpp: "VPP enrolment",
+};
+
 export default function Settings() {
   const { data: me, isLoading, refetch } = useGetMe();
   const { logout } = useAuth();
@@ -164,7 +174,7 @@ export default function Settings() {
             {me?.capabilities && Object.entries(me.capabilities).map(([key, achieved]) => (
               <div key={key} className="flex items-center gap-3 text-sm">
                 {achieved ? <Check className="h-5 w-5 text-accent" /> : <X className="h-5 w-5 text-muted-foreground/50" />}
-                <span className={achieved ? 'font-medium' : 'text-muted-foreground'}>{key.replace('_', ' ').toUpperCase()}</span>
+                <span className={achieved ? 'font-medium' : 'text-muted-foreground'}>{CAPABILITY_LABELS[key] ?? key}</span>
               </div>
             ))}
           </div>

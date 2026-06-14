@@ -2,9 +2,10 @@ import { useAuth } from "@workspace/replit-auth-web";
 import { Link, useLocation } from "wouter";
 import { useGetMe } from "@workspace/api-client-react";
 import { Loader2, Home, BarChart3, LogOut, Settings as SettingsIcon, Zap, Footprints } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Sidebar, SidebarContent, SidebarHeader, SidebarGroup, SidebarGroupContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarProvider, SidebarTrigger, SidebarFooter } from "@/components/ui/sidebar";
+import { formatZar } from "@/lib/format";
+import { Sidebar, SidebarContent, SidebarHeader, SidebarGroup, SidebarGroupContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const { logout } = useAuth();
@@ -49,12 +50,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
               </SidebarGroupContent>
             </SidebarGroup>
           </SidebarContent>
-          <SidebarFooter className="p-4 border-t border-border">
-            <Button variant="ghost" className="w-full justify-start text-destructive hover:text-destructive hover:bg-destructive/10" onClick={() => logout()}>
-              <LogOut className="h-4 w-4 mr-2" />
-              Log Out
-            </Button>
-          </SidebarFooter>
         </Sidebar>
 
         <main className="flex-1 flex flex-col min-h-0 overflow-hidden">
@@ -66,19 +61,31 @@ export function Layout({ children }: { children: React.ReactNode }) {
             <div className="flex items-center gap-3">
               {me?.headline && (
                 <div className="hidden sm:flex items-baseline gap-1.5">
-                  <span className="text-[11px] uppercase tracking-[0.06em] text-muted-foreground">Earned</span>
+                  <span className="text-[11px] uppercase tracking-[0.06em] text-muted-foreground">Earned this month ·</span>
                   <span className="font-medium tabular-nums text-primary">
-                    R{Math.round(me.headline.monthlySavingsZar).toLocaleString()}
+                    {formatZar(me.headline.monthlySavingsZar)}
                   </span>
                 </div>
               )}
               {me?.user && (
-                <Avatar className="h-8 w-8 ring-2 ring-primary/20">
-                  <AvatarImage src={me.user.profileImageUrl || undefined} />
-                  <AvatarFallback className="bg-primary/5 text-primary text-xs">
-                    {me.user.firstName?.[0] || 'U'}
-                  </AvatarFallback>
-                </Avatar>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button type="button" className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-primary/30">
+                      <Avatar className="h-8 w-8 ring-2 ring-primary/20">
+                        <AvatarImage src={me.user.profileImageUrl || undefined} />
+                        <AvatarFallback className="bg-primary/5 text-primary text-xs">
+                          {me.user.firstName?.[0] || 'U'}
+                        </AvatarFallback>
+                      </Avatar>
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem onClick={() => logout()}>
+                      <LogOut className="h-4 w-4 mr-2" />
+                      Log out
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               )}
             </div>
           </header>

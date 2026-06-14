@@ -1,0 +1,164 @@
+Goal: make the AI in SunPay visible and named. Introduce a UI layer called 
+"the SunPay Brain" that appears in four specific moments across the app. 
+This is surfacing existing simulator and value-flow outputs in a more 
+legible, narrated way — no new ML, no LLM calls for the demo.
+
+Context: the simulator (lib/simulator.ts) already produces 15-minute 
+interval data for solar, consumption, battery, and grid flows. The value-
+flow calc (lib/valueFlow.ts) already produces the three-way money split. 
+What's missing is the *narration* — turning these outputs into observations 
+and recommendations a user can read.
+
+The brand element: every Brain output gets a small gold "Brain" badge with 
+a ti-sparkles icon, Highveld Gold #F4B43C background, Deep Karoo #0B2E4F 
+text, pill-rounded, 12px. Build it as a reusable <BrainBadge /> component 
+and use it in all four moments below.
+
+Brain voice rules:
+- Calm, observational. "Noticed:" or "The Brain noticed..." — never "Our 
+  AI predicts!" or marketing exclamation
+- Always lead with a real number from the simulator
+- End with a clear action and its Rand value
+- No emojis in Brain copy
+
+MOMENT 1 — Brain Insight card on Home screen
+Replace the current "Your next move" card with a new <BrainInsight /> 
+component. Three lines plus a CTA:
+  Line 1 — observation: what the Brain noticed yesterday, including a 
+    real Rand or kWh number
+  Line 2 — recommendation: the specific action
+  Line 3 — value: "Worth R [X]/month going forward"
+  CTA button below
+
+Backend: build /api/brain/insight that returns the appropriate template 
+for the household's tier + missing capabilities + recent simulation 
+outcome. Templates live in artifacts/api-server/src/brain/templates.ts.
+
+Seed seven tier-default templates (one per L1-L7), with numbers generated 
+at request time from the simulator output for that household (do NOT 
+hardcode the numbers in the templates — they should interpolate from the 
+simulation):
+
+  L1 (no Eskom verified): "Houses like yours in [suburb] earn R [X]–R [Y]/
+    month with a 5 kWp system. Your R [bill]/month bill would drop to about 
+    R [estimated]. [See your install path]"
+
+  L2 (no smart meter): "Your usage pattern looks like a typical [suburb] 
+    household. With a smart meter, we could time-shift R [X]/month out of 
+    peak windows. [Request smart meter]"
+
+  L3 (no SSEG): "Your inverter exported [X] kWh yesterday. None of it 
+    earned credit because you're not SSEG-registered. Register this week 
+    to recover R [Y]/month going forward. [Start SSEG registration]"
+
+  L4 (no battery): "You're earning R [X]/month from export credits. Adding 
+    a 10 kWh battery would let you shift another R [Y]/month out of peak 
+    windows. [Explore battery options]"
+
+  L5 (no dispatchable inverter): "Your battery sat at [X]% from 11am to 
+    5pm yesterday. Dispatching the top 20% into evening peak would have 
+    earned R [Y]. Tomorrow's peak: 17:30–19:30 at R 5.50/kWh. [Connect 
+    your inverter]"
+
+  L6 (not VPP-enrolled): "Your inverter is dispatch-ready. Enrolling in 
+    the VPP unlocks capacity payments of R [X]/month plus your share of 
+    dispatch revenue. [Enrol in VPP]"
+
+  L7 (Grid Hero, fully enrolled): "Tomorrow's peak: 17:30–19:30 · expected 
+    dispatch R [X]. Pre-authorise now to earn 3× rate. [Pre-authorise]"
+
+The endpoint signature:
+  GET /api/brain/insight → { 
+    observation: string, 
+    recommendation: string, 
+    value_rand: number,
+    cta_label: string,
+    cta_action: string,
+    reasoning: { inputs: string[], math: string, confidence: 'high' | 
+      'medium' }
+  }
+
+MOMENT 2 — Tomorrow's forecast strip
+Add a thin horizontal strip above the energy chart on the Home screen:
+  "Tomorrow's peak: 17:30–19:30 · expected dispatch R 32–R 48 · cloud 
+   cover 12%"
+Backend: GET /api/brain/tomorrow returns 
+  { peakWindow: { start: string, end: string }, 
+    expectedDispatchRand: { low: number, high: number }, 
+    cloudCoverPercent: number, 
+    generatedAt: ISO string }
+
+The forecast is computed by running the simulator one day forward with 
+the household's simSeed + 1. Cloud cover is a deterministic value derived 
+from simSeed (range 8–20%, stable per household). The strip carries the 
+Brain badge in its top-right corner.
+
+MOMENT 3 — "Why this?" expansion on every Brain card
+Every Brain insight (Moment 1 above) gets a small "Why this?" text link 
+below the CTA. Tapping opens a shadcn Sheet titled "How the Brain 
+reasoned" showing:
+  - Inputs: bulleted list of what the Brain looked at ("Your last 14 days 
+    of solar generation", "Tomorrow's weather forecast", "Eskom's peak 
+    schedule", "Your battery headroom")
+  - Math: the calculation as a single line ("4.2 kWh available × R 5.50/
+    kWh peak rate × 80% household share = R 18.50")
+  - Confidence: "High" if the simulator output has been stable across the 
+    last 7 days (variance < 10%), "Medium" otherwise
+
+The reasoning content is included in the /api/brain/insight response 
+(the `reasoning` field above) — do not make a separate request when the 
+sheet opens.
+
+MOMENT 4 — Brain ledger on Earnings page
+Add a new section to the Earnings (value-flow) page titled "What the 
+Brain did for you this month." Show the 5 most recent Brain actions as a 
+reverse-chronological list. Each entry:
+  - Timestamp ("Tue 14 May, 18:12")
+  - Action ("Dispatched 3.8 kWh into peak window")
+  - Result in Veld Green ("You earned R 21")
+  - Check icon (ti-check)
+
+Backend: 
+  - New table brain_actions (household_id, timestamp, action_type, 
+    action_detail_kwh, result_rand, created_at)
+  - GET /api/brain/ledger returns the last N actions for the household
+  - On first load per household, generate 8–10 plausible historical 
+    entries using the simulator's historical output. Persist them. On 
+    subsequent loads, just return what's stored.
+
+Entry types to support:
+  - "Dispatched [X] kWh into peak window" — for L6+ households
+  - "Shifted [X] kWh out of peak" — for L5+ households
+  - "Timed export for high-credit window" — for L4+ households
+  - "Watching your area for opportunities" — for L1-L3 households (single 
+    fallback entry when there are no real actions to log)
+
+The ledger header carries the Brain badge.
+
+IMPLEMENTATION NOTES
+
+- Update lib/api-spec/openapi.yaml with the three new endpoints: 
+  /api/brain/insight, /api/brain/tomorrow, /api/brain/ledger
+- Run codegen after the spec changes: `pnpm --filter @workspace/api-spec 
+  run codegen`
+- Wire the new generated hooks into the frontend (useGetBrainInsight, 
+  useGetBrainTomorrow, useGetBrainLedger)
+- The <BrainBadge /> component goes in artifacts/wattbuddy/src/components/
+  brain-badge.tsx and is reused everywhere
+
+DO NOT:
+- Add a real LLM call. Templates are sufficient and more demo-reliable. 
+  If you want to leave the door open, structure /api/brain/insight so the 
+  template engine could be swapped for an LLM later, but ship templates 
+  for now.
+- Touch the simulator or value-flow logic
+- Add new charting or AI dependencies
+- Use exclamation marks or emoji in any Brain copy
+
+OUTPUT
+
+1. Confirm `pnpm typecheck` passes
+2. Share screenshots showing the Brain badge in all four moments
+3. Verify by tapping "Why this?" on the Home screen — the Sheet should 
+   open with the reasoning panel
+4. Note any deferred items

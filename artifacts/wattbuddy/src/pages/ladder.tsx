@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useGetLadder, useVerifyGate, getGetMeQueryKey, getGetLadderQueryKey, getGetSimulationTodayQueryKey, getGetValueFlowQueryKey, getGetPointsSummaryQueryKey, getGetRecommendationsQueryKey, useGetPartnersForTier } from "@workspace/api-client-react";
+import { useGetLadder, useGetMe, useVerifyGate, getGetMeQueryKey, getGetLadderQueryKey, getGetSimulationTodayQueryKey, getGetValueFlowQueryKey, getGetPointsSummaryQueryKey, getGetRecommendationsQueryKey, useGetPartnersForTier } from "@workspace/api-client-react";
 import { GateKey } from "@workspace/api-client-react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -13,6 +13,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Loader2, CheckCircle2, Lock } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { formatZar } from "@/lib/format";
+import { computeRungUplifts, stripTierPrefix, TIER_DESCRIPTION, type TierKey } from "@/lib/ladder";
 import { useToast } from "@/hooks/use-toast";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
@@ -44,6 +45,7 @@ function PartnersList({ tier }: { tier: number }) {
 
 export default function Ladder() {
   const { data: ladder, isLoading } = useGetLadder();
+  const { data: me } = useGetMe();
   const [verifyingGate, setVerifyingGate] = useState<GateKey | null>(null);
   const queryClient = useQueryClient();
   const { toast } = useToast();
@@ -52,7 +54,7 @@ export default function Ladder() {
     mutation: {
       onSuccess: (_, variables) => {
         const t = ladder?.tiers.find(x => x.gate === variables.gate);
-        toast({ title: `Unlocked!`, description: `${t?.label} achieved.` });
+        toast({ title: "Unlocked", description: `${stripTierPrefix(t?.label ?? "")} achieved.` });
         queryClient.invalidateQueries({ queryKey: getGetMeQueryKey() });
         queryClient.invalidateQueries({ queryKey: getGetLadderQueryKey() });
         queryClient.invalidateQueries({ queryKey: getGetSimulationTodayQueryKey() });
@@ -127,17 +129,18 @@ export default function Ladder() {
     <div className="p-4 lg:p-8 max-w-4xl mx-auto space-y-8">
       {(() => {
         const tiers = ladder?.tiers ?? [];
-        const completed = tiers.filter(t => t.achieved).length;
-        const total = tiers.length;
         const current = tiers.find(t => t.isCurrent && !t.achieved);
-        const progressPct = total ? Math.round((completed / total) * 100) : 0;
+        const currentTotal = me?.headline.monthlySavingsZar ?? 0;
+        const uplifts = computeRungUplifts(
+          tiers.map(t => ({ key: t.key, achieved: t.achieved })),
+          currentTotal,
+        );
 
         return (
           <>
             {(() => {
-              const lastDone = [...tiers].reverse().find(t => t.achieved);
-              const nowEarning = lastDone?.estMonthlyValueZar ?? 0;
-              const unlockMore = current ? Math.max(0, current.estMonthlyValueZar - nowEarning) : 0;
+              const currentIdx = tiers.findIndex(t => t.isCurrent && !t.achieved);
+              const unlockMore = currentIdx >= 0 ? uplifts[currentIdx]?.uplift ?? 0 : 0;
               return (
                 <>
                   <div className="flex flex-col gap-2">
@@ -150,12 +153,12 @@ export default function Ladder() {
                       <div className="flex flex-wrap items-end justify-between gap-3">
                         <div>
                           <div className="text-xs uppercase tracking-wide text-muted-foreground">Currently earning</div>
-                          <div className="text-3xl font-bold tabular-nums mt-1">{formatZar(nowEarning)}<span className="text-base font-normal text-muted-foreground">/mo</span></div>
+                          <div className="text-3xl font-bold tabular-nums mt-1">{formatZar(currentTotal)}<span className="text-base font-normal text-muted-foreground">/mo</span></div>
                         </div>
                         {current && unlockMore > 0 && (
                           <div className="text-right">
                             <div className="text-xs uppercase tracking-wide text-muted-foreground">Unlock with next step</div>
-                            <div className="text-xl font-semibold text-accent tabular-nums mt-1">+{formatZar(unlockMore)}<span className="text-sm font-normal text-muted-foreground">/mo</span></div>
+                            <div className="text-xl font-semibold text-accent tabular-nums mt-1">+ {formatZar(unlockMore)}<span className="text-sm font-normal text-muted-foreground">/mo</span></div>
                           </div>
                         )}
                       </div>
@@ -171,12 +174,11 @@ export default function Ladder() {
 
                       {current ? (
                         <Button size="lg" className="w-full" onClick={() => setVerifyingGate(current.gate as GateKey)}>
-                          Start: {current.label}
+                          Start: {stripTierPrefix(current.label)}
                         </Button>
                       ) : (
-                        <div className="text-sm text-center text-muted-foreground">You're at the top of the ladder — Grid Hero.</div>
+                        <div className="text-sm text-center font-medium text-primary">You're at the top — Grid Hero.</div>
                       )}
-                      <div className="text-xs text-center text-muted-foreground">Step {completed} of {total} complete · {progressPct}%</div>
                     </CardContent>
                   </Card>
                 </>
@@ -186,6 +188,7 @@ export default function Ladder() {
             <ol className="space-y-3">
               {tiers.map((tier, idx) => {
                 const stepNum = idx + 1;
+                const uplift = uplifts[idx]?.uplift ?? 0;
                 const status: 'done' | 'current' | 'locked' = tier.achieved
                   ? 'done'
                   : tier.isCurrent
@@ -225,14 +228,16 @@ export default function Ladder() {
                         <div className="flex-1 min-w-0 space-y-2">
                           <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                             <h3 className="font-semibold text-base">
-                              Step {stepNum}: {tier.label}
+                              Step {stepNum}: {stripTierPrefix(tier.label)}
                             </h3>
-                            <div className="text-sm">
-                              <span className="font-semibold text-secondary">{formatZar(tier.estMonthlyValueZar)}</span>
+                            <div className={`text-sm tabular-nums ${status === 'locked' ? 'text-muted-foreground/60' : ''}`}>
+                              <span className={status === 'locked' ? 'font-normal' : 'font-semibold text-secondary'}>
+                                {uplift > 0 ? `+ ${formatZar(uplift)}` : formatZar(0)}
+                              </span>
                               <span className="text-muted-foreground">/mo</span>
                             </div>
                           </div>
-                          <p className="text-sm text-muted-foreground">{tier.description}</p>
+                          <p className="text-sm text-muted-foreground">{TIER_DESCRIPTION[tier.key as TierKey] ?? tier.description}</p>
 
                           <div className="flex flex-wrap items-center gap-2 pt-1">
                             {status === 'done' && (
