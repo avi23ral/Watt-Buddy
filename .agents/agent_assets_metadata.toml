@@ -1,0 +1,8 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "rfO-VsJVJuy1w5ho2gYtw"
+uri = "file://SUNPAY_APP_OVERVIEW.md"
+type = "text"
+title = "SunPay App Overview (Claude handoff)"

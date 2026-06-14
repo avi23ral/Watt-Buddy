@@ -1,0 +1,320 @@
+You are an expert McKinsey-style presentation designer and PowerPoint automation developer.
+
+Create an editable PowerPoint deck in `.pptx` format for a Cambridge MBA Digital Transformation concentration pitch. The project is called **SunPay** and the group is **JuMPStArT**.
+
+The deck must feel like a high-quality strategy consulting presentation: clean, visual, structured, not wordy, with strong page titles that make an argument. Use editable PowerPoint shapes, text boxes, icons and charts. Do not create slides as flat screenshots. Make it easy for users to manually edit every element after export.
+
+## Overall design direction
+
+Use a McKinsey-style visual language:
+
+* White or very light grey background
+* Dark navy text
+* Thin grey divider lines
+* Solar-gold accents linked to the SunPay theme
+* Minimal text
+* Strong visual hierarchy
+* Slide titles should be action-oriented, not descriptive
+* Use icons, simple diagrams, mockups, cards, timelines and matrices
+* Avoid clutter and long paragraphs
+* Use a 16:9 widescreen layout
+* Put small footer citations only on data-heavy slides
+* Add slide numbers in the bottom right
+* Use consistent spacing and margins
+
+Suggested colours:
+
+* Dark navy: `#0B1F3A`
+* Solar gold: `#F6B800`
+* Light gold: `#FFF4CC`
+* Mid grey: `#6B7280`
+* Light grey: `#F3F4F6`
+* Green accent: `#2E7D32`
+
+Use common professional fonts such as Aptos, Arial or Calibri.
+
+## Important naming
+
+Use **SunPay** throughout. Do not mention WattBuddy, WattBridge or GridX.
+
+Cover slide group name: **JuMPStArT**
+
+Team members:
+
+* **J**oya Ma
+* **M**ateo Montoya Berrío
+* **P**anayiotis Clerides
+* **S**ethu Tshabalala
+* **A**viral Aggarwal
+* **T**evarus Naicker
+
+On the cover slide, bold the first letter of each person’s name so that the initials correspond with the capital letters in JuMPStArT.
+
+## Core storyline
+
+The presentation should answer these five assignment questions clearly:
+
+1. Given Eskom’s competitive positioning, what should its high-level 5-year strategy be, and why?
+2. What should the key principles, technologies and workstreams with timelines be for the digital transformation programme?
+3. Who should Eskom partner with in its ecosystem, and why?
+4. What are the key risks, and how can Eskom mitigate them?
+5. What is the most valuable digital offering or asset that can be implemented in the next 3 months, and why?
+
+The storyline:
+Eskom should move from being mainly an electricity supplier to becoming South Africa’s trusted digital operating layer for decentralised energy. SunPay is the first product in that transformation. It starts as a business-to-business virtual wheeling settlement dashboard, then later expands to household solar, battery value and virtual power plant participation.
+
+## Deck structure: 12 slides
+
+### Slide 1 — Cover
+
+Title: **SunPay: Eskom’s digital operating layer for decentralised energy**
+Subtitle: **A 5-year digital transformation strategy for South Africa’s energy transition**
+Include:
+
+* Group name: JuMPStArT
+* Team names with first initials bolded
+* Simple visual: South Africa outline, sun, grid lines, solar panels, battery, data centre icons
+* Clean McKinsey-style cover, not too colourful
+
+### Slide 2 — South Africa’s energy landscape is stabilising, but the model remains fragile
+
+Purpose: Set context.
+Visual:
+
+* Three horizontal evidence cards:
+
+  1. Eskom recovery: first profit since 2017; EBITDA R99.0bn; EAF 60.6%; loadshedding fell to 13 days
+  2. Structural pressure: municipal arrears, debt service, transmission funding needs, tariff uncertainty
+  3. Market opening: distributed solar, IPPs, virtual wheeling, unbundling/transmission reform
+     Footer citation: Eskom Annual Financial Statements 2025; Eskom Integrated Report 2025
+
+Keep text short. Use figures as large numbers.
+
+### Slide 3 — The market is moving from central supply to decentralised coordination
+
+Purpose: Explain why Eskom’s strategy must change.
+Visual:
+
+* Left side: “Old model” with central power station → Eskom → customers
+* Right side: “New market” with IPPs, rooftop solar, batteries, data centres, mines, municipalities, households all connected through the grid
+* Centre insight box: **The grid remains essential, but value shifts from only selling electricity to enabling trusted measurement, settlement and flexibility**
+  Add a small statistic callout:
+* Embedded rooftop solar PV reportedly reached 6.8GW and generated around 5.4TWh in H1 2025, about 5% of national electricity supply
+  Footer citation: TechCentral 2025; Stats SA 2025
+
+### Slide 4 — SunPay is Eskom’s answer: a trusted operating layer for decentralised energy
+
+Purpose: Introduce the product and strategic logic.
+Visual:
+
+* One clean platform diagram:
+  Renewable generators + large buyers + approved meters + households/future batteries → **SunPay** → trusted settlement, flexibility, energy insights
+  Core message:
+* SunPay does not replace Eskom’s grid
+* SunPay makes decentralised energy measurable, auditable and easier to settle
+* Starts business-to-business; expands to households later
+  Use three short feature cards:
+
+1. Measure energy flows
+2. Settle virtual wheeling
+3. Enable flexibility and future household participation
+
+### Slide 5 — Product experience: three simple SunPay screens
+
+Purpose: Show what the app/dashboard does visually.
+Create three editable mockups:
+
+1. **Settlement Dashboard**
+   Shows renewable energy matched, buyer consumption, grid charge, refund status
+2. **AI Exceptions**
+   Shows missing meter data, unusual readings, claim mismatch alerts
+3. **Energy Value View**
+   Shows savings, avoided emissions, future household solar/battery value
+   Design these as simple dashboard cards, not detailed app screenshots. Use dark navy headings, solar-gold highlights and clean UI elements.
+
+### Slide 6 — Demo placeholder
+
+Purpose: Leave space for video demo.
+Full-slide video placeholder:
+
+* Large centred frame: “Insert SunPay demo video here”
+* Three small callouts around the frame:
+
+  1. “Tracks energy generated and consumed”
+  2. “Explains settlement and exceptions”
+  3. “Shows trusted value to buyer and Eskom”
+     Keep it clean, with a dark navy border and solar-gold play button.
+
+### Slide 7 — The 5-year digital transformation programme: data first, platform second, scale third
+
+Purpose: Answer question 2.
+Visual:
+
+* Horizontal roadmap with three phases:
+
+  1. **2026: Pilot**
+
+     * Build data foundation
+     * Integrate meter, billing and Time-of-Use data
+     * Launch B2B settlement dashboard
+     * One generator, one buyer, approved off-takers
+  2. **2027–2028: Commercialise**
+
+     * Expand to large customers
+     * Add flexibility reporting
+     * Build verified energy statements
+     * Strengthen AI governance and adoption
+  3. **2029–2030: Scale**
+
+     * Household solar and battery layer
+     * Virtual power plant participation
+     * Licensed metering data products
+     * Regulated platform capability
+       Add bottom logic bar:
+       **Data creates visibility → Platform creates settlement → Flexibility creates new system value**
+
+### Slide 8 — AI is embedded in the workflow, not added as a gimmick
+
+Purpose: Answer AI requirement clearly.
+Visual:
+
+* Three AI capability cards:
+
+  1. **Forecast**
+     Predict consumption, renewable generation and battery availability by Time-of-Use period
+  2. **Detect**
+     Flag missing meter data, unusual readings, claim mismatches and possible fraud before money moves
+  3. **Explain**
+     Provide plain-language settlement explanations and recommended actions
+     Add small note:
+* Human-in-the-loop for high-impact settlement decisions
+* Auditable logs and data lineage
+  Footer citation: World Economic Forum and Accenture 2025; Eskom Metering Requirements 2025
+
+### Slide 9 — The first 90 days: prove trusted measurement and settlement
+
+Purpose: Answer question 5.
+Visual:
+
+* Minimum viable product architecture:
+  Renewable generator → SunPay dashboard → buyer/off-takers → Eskom settlement/billing
+  Include:
+* Scope: one renewable generator, one buyer, approved off-takers
+* What it proves:
+
+  1. Meter data can be captured
+  2. Energy can be matched
+  3. Refunds and exceptions can be explained
+  4. AI can flag settlement risks
+* What it avoids:
+  Full peer-to-peer trading, national rollout, complex consumer functionality
+  Use a “Why this MVP?” callout:
+  **It tests the hardest part of the strategy: trust in measurement and settlement**
+
+### Slide 10 — Ecosystem partners: Eskom owns the operating layer; partners fill capability gaps
+
+Purpose: Answer question 3.
+Visual:
+
+* Ecosystem map with **Eskom / SunPay** in the centre
+* Five surrounding partner clusters:
+
+  1. **Cloud + AI**: AWS
+  2. **Connectivity**: MTN, Vodacom
+  3. **Meter + energy hardware**: Conlog, Sunsynk
+  4. **Finance**: Standard Bank, Development Bank of Southern Africa
+  5. **Regulation + local implementation**: National Energy Regulator of South Africa, municipalities
+     Add a short insight:
+     **Partnerships should accelerate delivery while preserving Eskom’s control over the platform’s core strategic assets**
+     Use logo placeholders if actual logos are not available. Do not invent logos. Use labelled boxes where needed.
+
+### Slide 11 — Risk framework: the main risks are political, operational and regulatory
+
+Purpose: Answer question 4.
+Create a clean risk matrix, not a text-heavy table.
+Use five risk categories:
+
+1. **Strategic focus**
+   Risk: too many goals
+   Mitigation: single use case first
+2. **Operational settlement**
+   Risk: billing and meter data errors
+   Mitigation: audits, exception rules, phased rollout
+3. **Technology + cyber**
+   Risk: legacy integration and cyber exposure
+   Mitigation: secure cloud layer, access controls, audit logs
+4. **Regulatory + municipal**
+   Risk: unclear rules, municipal resistance
+   Mitigation: early National Energy Regulator of South Africa and municipal engagement
+5. **People + culture**
+   Risk: workforce resistance and capability gaps
+   Mitigation: job redesign, training, clear leadership mandate
+   Show residual risk using simple high/medium/low pills. Make the slide visual and concise.
+
+### Slide 12 — Change management: SunPay needs a senior mandate and a redesigned workforce
+
+Purpose: Deep dive on people and culture.
+Visual:
+
+* Left: “Who must sponsor?”
+
+  * Group Chief Executive
+  * Chief Technology and Information Officer
+  * Distribution
+  * National Transmission Company South Africa
+  * Team responsible for long-term market transition
+* Centre: “How to scale”
+
+  * Senior mandate
+  * Focused pilot
+  * Visible proof
+  * Scale
+* Right: “How jobs change”
+
+  * Manual reconciliation → settlement assurance
+  * Billing administration → data quality and customer support
+  * Technical operations → AI monitoring and cyber controls
+  * Partner management → ecosystem operations
+    Main message:
+    **Position SunPay as job redesign, not job reduction**
+
+### Slide 13 — Closing: a greener South Africa still needs a trusted grid
+
+Purpose: Inspiring ending.
+Visual:
+
+* Future South Africa energy landscape: rooftop solar, batteries, data centres, mines, wind/solar farms, municipalities and households connected through Eskom’s grid
+* Large closing line:
+  **SunPay turns decentralised energy from a threat to Eskom into a system Eskom can coordinate**
+  Subline:
+  **Measure it. Settle it. Trust it. Scale it.**
+
+## Technical requirements
+
+Build the deck using Python, preferably `python-pptx`, or another reliable method that creates a `.pptx` file.
+
+Output:
+
+* Save the final PowerPoint as `SunPay_JuMPStArT_McKinsey_Style_Deck.pptx`
+* Make all text, shapes, icons and charts editable
+* Use placeholders for any logos or app screenshots that are not available
+* Do not use copyrighted logo images unless the user provides them
+* Use editable icon-style shapes where possible
+* Keep each slide visually balanced and not word-heavy
+* Ensure slide titles are large and readable
+* Ensure body text is concise and suitable for presentation, not a report
+
+## Quality standard
+
+Before finalising, check:
+
+* Does each slide have one clear message?
+* Does the deck answer all five assignment questions?
+* Is the story logical from context → strategy → product → transformation → AI → MVP → partners → risks → change → future?
+* Are there fewer than 40 words on most slides, except risk/change slides where slightly more is acceptable?
+* Are data-heavy slides cited in a small footer?
+* Is SunPay used consistently throughout?
+* Are JuMPStArT and the team names correct?
+* Is the final deck easy to edit manually in PowerPoint?
+
+Do not create a generic technology deck. This must be a specific, strategic, visually compelling SunPay deck for Eskom’s digital transformation.
