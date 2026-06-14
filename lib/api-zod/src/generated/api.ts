@@ -478,6 +478,7 @@ export const GetAllPartnersResponse = zod.object({
   "oneLiner": zod.string(),
   "tierRelevance": zod.array(zod.number()),
   "logoInitials": zod.string(),
+  "logoUrl": zod.string().optional(),
   "ctaText": zod.string(),
   "isAnchor": zod.boolean()
 }))
@@ -508,6 +509,7 @@ export const GetPartnersForTierResponse = zod.object({
   "oneLiner": zod.string(),
   "tierRelevance": zod.array(zod.number()),
   "logoInitials": zod.string(),
+  "logoUrl": zod.string().optional(),
   "ctaText": zod.string(),
   "isAnchor": zod.boolean()
 }))

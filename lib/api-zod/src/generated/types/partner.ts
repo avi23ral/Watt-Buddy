@@ -15,6 +15,7 @@ export interface Partner {
   oneLiner: string;
   tierRelevance: number[];
   logoInitials: string;
+  logoUrl?: string;
   ctaText: string;
   isAnchor: boolean;
 }

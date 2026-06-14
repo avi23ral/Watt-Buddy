@@ -9,7 +9,7 @@ import {
   CreatePartnerIntentBody,
   CreatePartnerIntentResponse,
 } from "@workspace/api-zod";
-import { initialsFor, PARTNER_CATEGORY_ORDER, type PartnerCategory } from "../lib/partners";
+import { initialsFor, logoFor, PARTNER_CATEGORY_ORDER, type PartnerCategory } from "../lib/partners";
 import { getHouseholdByUser } from "../lib/db-helpers";
 
 const router: IRouter = Router();
@@ -23,6 +23,7 @@ function serialize(p: Partner) {
     oneLiner: p.oneLiner,
     tierRelevance: p.tierRelevance,
     logoInitials: initialsFor(p.name),
+    logoUrl: logoFor(p.name),
     ctaText: p.ctaText,
     isAnchor: p.isAnchor,
   };

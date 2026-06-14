@@ -10,9 +10,15 @@ category), `GET /api/partners/{tier}` (tier-filtered, grouped), `POST /api/partn
 NO real partner API integration, intent capture only).
 
 Source of truth for the catalogue is `artifacts/api-server/src/lib/partners.ts` (`PARTNER_SEED`,
-`seedRowFor`, initials map, category CTA defaults). `logoInitials` is derived server-side from a
-name→initials map, not a DB column. Logos are initials-box placeholders (anchor = signal dot),
-not real partner logos.
+`seedRowFor`, initials map, logo map, category CTA defaults). Both `logoInitials` and `logoUrl`
+are derived server-side from name→value maps, not DB columns.
+
+**Logos:** real brand logo images exist for a subset of partners (`PARTNER_LOGO` map →
+`logoFor`), served as static files from `artifacts/wattbuddy/public/partners/`. The API returns
+`logoUrl` (web-relative path, e.g. `partners/eskom.png`) only for partners that have one; the rest
+get `null` and the web component falls back to the initials box (anchor = signal ring/dot). To add
+a logo: drop the file in that public dir and add a name→path entry to `PARTNER_LOGO`. The web
+renders it on a white tile with `object-contain`, prefixing `import.meta.env.BASE_URL`.
 
 **Seeding rule:** `seed-partners.ts` MUST upsert on the unique `name` key
 (`onConflictDoUpdate`), then prune only partners no longer in the seed list. Never wipe-and-recreate.

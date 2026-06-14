@@ -15,22 +15,37 @@ import { useToast } from "@/hooks/use-toast";
 
 export function PartnerLogo({
   initials,
+  logoUrl,
+  name,
   isAnchor,
   size = "sm",
 }: {
   initials: string;
+  logoUrl?: string;
+  name?: string;
   isAnchor?: boolean;
   size?: "sm" | "md";
 }) {
+  const src = logoUrl ? `${import.meta.env.BASE_URL}${logoUrl}` : undefined;
   return (
     <div
       className={cn(
-        "shrink-0 grid place-items-center rounded-md bg-primary font-semibold text-primary-foreground",
-        size === "sm" ? "h-6 w-6 text-[9px]" : "h-10 w-10 text-xs",
+        "shrink-0 grid place-items-center overflow-hidden rounded-md font-semibold",
+        size === "sm" ? "h-8 w-8 text-[9px]" : "h-10 w-10 text-xs",
+        src ? "bg-white ring-1 ring-border" : "bg-primary text-primary-foreground",
         isAnchor && "ring-1 ring-signal",
       )}
     >
-      {initials}
+      {src ? (
+        <img
+          src={src}
+          alt={name ? `${name} logo` : ""}
+          loading="lazy"
+          className="h-full w-full object-contain p-1"
+        />
+      ) : (
+        initials
+      )}
     </div>
   );
 }
@@ -52,7 +67,13 @@ export function PartnerCard({ partner }: { partner: Partner }) {
           <span className="absolute right-3 top-3 h-2 w-2 rounded-full bg-signal" aria-hidden />
         )}
         <div className="flex items-center gap-2.5">
-          <PartnerLogo initials={partner.logoInitials} isAnchor={partner.isAnchor} size="sm" />
+          <PartnerLogo
+            initials={partner.logoInitials}
+            logoUrl={partner.logoUrl}
+            name={partner.name}
+            isAnchor={partner.isAnchor}
+            size="sm"
+          />
           <div className="min-w-0">
             <div className="truncate text-sm font-semibold leading-tight">{partner.name}</div>
             <div className="mt-0.5 text-[10px] font-medium uppercase tracking-wide text-muted-foreground">
@@ -102,7 +123,13 @@ export function PartnerActivationSheet({
       <SheetContent side="bottom" className="mx-auto max-w-lg rounded-t-2xl">
         <SheetHeader className="text-left">
           <div className="flex items-center gap-3">
-            <PartnerLogo initials={partner.logoInitials} isAnchor={partner.isAnchor} size="md" />
+            <PartnerLogo
+              initials={partner.logoInitials}
+              logoUrl={partner.logoUrl}
+              name={partner.name}
+              isAnchor={partner.isAnchor}
+              size="md"
+            />
             <div>
               <SheetTitle>Activate with {partner.name}</SheetTitle>
               <SheetDescription>{partner.oneLiner}</SheetDescription>

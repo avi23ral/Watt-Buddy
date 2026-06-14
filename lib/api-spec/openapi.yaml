@@ -1036,6 +1036,7 @@ components:
           type: array
           items: { type: integer }
         logoInitials: { type: string }
+        logoUrl: { type: string }
         ctaText: { type: string }
         isAnchor: { type: boolean }
 

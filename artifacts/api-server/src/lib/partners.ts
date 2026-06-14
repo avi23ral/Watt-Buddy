@@ -34,6 +34,22 @@ export const PARTNER_INITIALS: Record<string, string> = {
   SAPVIA: "SP",
 };
 
+// Real partner logos provided by the brand, served from the web app's
+// public/partners/ directory. Partners without an entry fall back to initials.
+export const PARTNER_LOGO: Record<string, string> = {
+  "Standard Bank": "partners/standard-bank.jpeg",
+  Nedbank: "partners/nedbank.png",
+  Sunsynk: "partners/sunsynk.png",
+  SolarEdge: "partners/solaredge.png",
+  AWS: "partners/aws.png",
+  "Eskom (NEDCSA + NTCSA)": "partners/eskom.png",
+  NERSA: "partners/nersa.jpeg",
+};
+
+export function logoFor(name: string): string | undefined {
+  return PARTNER_LOGO[name];
+}
+
 function slug(name: string): string {
   return name
     .toLowerCase()
