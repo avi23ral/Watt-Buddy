@@ -7,6 +7,7 @@
     "build": "pnpm run typecheck && pnpm -r --if-present run build",
     "typecheck:libs": "tsc --build",
     "seed:partners": "pnpm --filter @workspace/api-server run seed:partners",
+    "seed:personas": "pnpm --filter @workspace/api-server run seed:personas",
     "typecheck": "pnpm run typecheck:libs && pnpm -r --filter \"./artifacts/**\" --filter \"./scripts\" --if-present run typecheck"
   },
   "private": true,

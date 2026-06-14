@@ -6,6 +6,7 @@ import { formatZar } from "@/lib/format";
 import { Sidebar, SidebarContent, SidebarHeader, SidebarGroup, SidebarGroupContent, SidebarMenu, SidebarMenuItem, SidebarMenuButton, SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { PersonaSwitcher, shouldShowPersonaSwitcher } from "@/components/persona-switcher";
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const { logout } = useAuth();
@@ -59,6 +60,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
             </div>
             
             <div className="flex items-center gap-3">
+              {shouldShowPersonaSwitcher(me?.user?.email) && <PersonaSwitcher />}
               {me?.headline && (
                 <div className="hidden sm:flex items-baseline gap-1.5">
                   <span className="text-[11px] uppercase tracking-[0.06em] text-muted-foreground">Earned this month ·</span>

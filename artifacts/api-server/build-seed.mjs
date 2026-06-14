@@ -13,7 +13,10 @@ async function buildSeed() {
   await rm(distDir, { recursive: true, force: true });
 
   await esbuild({
-    entryPoints: [path.resolve(artifactDir, "src/scripts/seed-partners.ts")],
+    entryPoints: [
+      path.resolve(artifactDir, "src/scripts/seed-partners.ts"),
+      path.resolve(artifactDir, "src/scripts/seed-personas.ts"),
+    ],
     platform: "node",
     bundle: true,
     format: "esm",
