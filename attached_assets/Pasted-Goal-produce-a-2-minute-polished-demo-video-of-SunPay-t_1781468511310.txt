@@ -1,0 +1,226 @@
+Goal: produce a 2-minute polished demo video of SunPay that walks 
+through the three personas — Thabo, Naledi, Sipho — showing 
+onboarding, the SunPay Brain layer, pain points, savings, and 
+partners. The video will be used in our pitch.
+
+CONTEXT: the three personas are seeded and switchable via the demo 
+pill in the top-right. The Brain layer, partner ecosystem, and 
+simplified onboarding are all live. The brand system is Deep Karoo 
+#0B2E4F, Highveld Gold #F4B43C, Veld Green #1A7A5E, Bone #FAF8F3, 
+Inter typography.
+
+VIDEO SPEC
+
+- Total runtime: exactly 2 minutes (120 seconds)
+- Resolution: 1920×1080, 30fps, MP4 (H.264)
+- Format: landscape, suitable for pitch presentation
+- Audio: voice-over narration + subtle background music ducked to 
+  -22dB under VO
+- Captions burned in as subtitles (12% from bottom, Inter 500, 
+  20pt, Bone text on a 60%-opacity Deep Karoo pill background, 
+  centred)
+- Title card at start (3s) and outro card at end (4s) — both in 
+  the SunPay brand system
+- All transitions are clean cross-dissolves, 400ms, with the 
+  cubic-bezier(0.22, 1, 0.36, 1) easing curve
+
+STORYBOARD — six sections, 120 seconds total
+
+SECTION 1 — Title card (0:00–0:03)
+Visual: Deep Karoo background, SunPay wordmark centred (gold sun-
+glyph + navy "SunPay" text), 3 seconds.
+Caption: "SunPay — Pitch Demo"
+VO: "SunPay. Turning South African solar into a salary."
+
+SECTION 2 — Thabo, the frustrated producer (0:03–0:43, 40s)
+
+Switch to Thabo's account. Record his home screen loading. The cash 
+number animates up to roughly R 1 178.
+
+Beat 1 (0:03–0:11, 8s):
+VO: "Meet Thabo. Linden, Johannesburg. Six kilowatts of solar. He 
+thinks he's doing well."
+Visual: home screen settled, Brain insight card visible.
+
+Beat 2 (0:11–0:21, 10s):
+VO: "The SunPay Brain notices something."
+Visual: zoom in on the Brain insight card. Read the on-screen 
+observation aloud — about the 47 kWh exported yesterday earning 
+no credit because Thabo isn't SSEG-registered. Hold for 4 seconds 
+on the card.
+
+Beat 3 (0:21–0:31, 10s):
+VO: "How does the Brain know? It looked at fourteen days of solar 
+data, tomorrow's weather, Eskom's peak schedule. The math: forty-
+seven kilowatt hours times ninety cents per kilowatt hour times 
+his eighty-percent household share equals two hundred and eighty 
+rand a month."
+Visual: tap "Why this?" link, the reasoning panel slides in. Hold 
+on the math line.
+
+Beat 4 (0:31–0:43, 12s):
+VO: "One tap. SunPay hands him to the right partner — free 
+registration with Eskom, electrician sign-off through SAPVIA. No 
+money down. His earning power just jumped from eleven hundred 
+rand a month to nearly two thousand."
+Visual: close the reasoning panel, tap "Start SSEG registration", 
+the partner activation modal opens showing Eskom + SAPVIA. Close 
+the modal. Highlight the "Your earning power" strip showing the 
+projected uplift.
+
+SECTION 3 — Transition (0:43–0:46, 3s)
+
+Black frame with caption: "Some households are further up the 
+ladder…"
+VO: silent for 1 second, then "Some households are already further 
+up the ladder."
+
+SECTION 4 — Naledi, the full-stack prosumer (0:46–1:26, 40s)
+
+Switch to Naledi's account via the demo pill. Her home screen loads, 
+cash number animates to roughly R 3 240.
+
+Beat 1 (0:46–0:54, 8s):
+VO: "Naledi. Bishopscourt, Cape Town. Ten kilowatts of solar, 
+fifteen kilowatt hours of battery. Already at Level 5."
+Visual: home screen settled, Brain insight visible, tomorrow forecast 
+strip visible above the chart.
+
+Beat 2 (0:54–1:04, 10s):
+VO: "Notice what just happened. The Brain isn't reporting yesterday 
+— it's predicting tomorrow. Cloud cover, peak window, expected 
+payout. This is what an AI energy platform actually looks like."
+Visual: highlight the tomorrow forecast strip.
+
+Beat 3 (1:04–1:14, 10s):
+VO: "The Brain spotted that her battery sat at ninety percent for 
+six hours yesterday. Dispatching the top twenty percent into evening 
+peak would have earned her eighty-eight rand."
+Visual: zoom in on the Brain insight card.
+
+Beat 4 (1:14–1:26, 12s):
+VO: "She didn't buy anything new. She just enrolled her existing 
+inverter. Level six unlocked. Three thousand two hundred rand a 
+month becomes four thousand one hundred and ninety. The platform 
+earned more from what she already owned."
+Visual: tap the Brain insight CTA, show the partner activation 
+modal listing Sunsynk + SolarEdge as inverter partners. Close the 
+modal. Cut to the home screen showing the new tier and new 
+projected monthly.
+
+SECTION 5 — Transition (1:26–1:29, 3s)
+
+Caption: "…and some haven't started yet."
+VO: "And some haven't started yet."
+
+SECTION 6 — Sipho & Lerato, the aspiring joiners (1:29–1:54, 25s)
+
+Switch to Sipho's account. Home screen loads — note the cash 
+number is R 0 because they don't have solar yet.
+
+Beat 1 (1:29–1:37, 8s):
+VO: "Sipho and Lerato. Midrand. First home, no solar yet. They've 
+been quoted two hundred thousand rand and are waiting for interest 
+rates to drop."
+Visual: home screen settled.
+
+Beat 2 (1:37–1:46, 9s):
+VO: "SunPay shows them what they could earn. Twelve to twenty-one 
+hundred rand a month. Their twenty-eight hundred rand bill would 
+drop to about six hundred."
+Visual: highlight the Brain insight card showing the install-path 
+template.
+
+Beat 3 (1:46–1:54, 8s):
+VO: "Two installers ready to quote. Four banks pre-approved. 
+Versofy, GoSolr, Standard Bank, Nedbank, WesBank, Capitec. All 
+activated through SunPay."
+Visual: tap the Brain insight CTA, the partner activation modal 
+opens showing the six partner cards. Hold on the modal.
+
+SECTION 7 — Outro card (1:54–2:00, 6s)
+
+Visual: Deep Karoo background. Three stat lines stack in:
+  Line 1 (1:54): "17 partners. Across finance, hardware, software, 
+    regulation."
+  Line 2 (1:56): "Real AI. Visible at every step."
+  Line 3 (1:58): "Every step earns — for everyone."
+Sun-glyph logo bottom-centre.
+VO: "Seventeen partners. Real AI. Every step earns — for everyone."
+Final 2 seconds: silent hold on the outro card.
+
+PRODUCTION REQUIREMENTS
+
+For each scene that demos the live app:
+- Render at exactly 1920×1080
+- The browser chrome must be hidden (no URL bar, no tabs, no 
+  bookmarks) — use the "Recording mode" pattern of hiding all dev 
+  UI, persona switcher, and debug overlays during the capture
+- Cursor must be visible and slightly enlarged for video legibility
+- Click moments must include a brief visual feedback (a small 
+  highlight pulse around the clicked element, 200ms)
+- Account switching transitions use a clean cross-dissolve, not the 
+  default page navigation
+- The cash number animation must be visible — slow it down by 50% 
+  for the recording compared to live app speed so viewers can read 
+  the number ticking up
+
+For the voice-over:
+- South African English accent if available; otherwise neutral 
+  British English. NOT generic American.
+- Pace: roughly 130–140 words per minute (slightly slower than 
+  conversational, to match the calm SunPay brand voice)
+- Tone: confident, observational, never excited or "salesy". The 
+  Brain doesn't shout.
+
+For the background music:
+- Calm, modern, instrumental — think "indie ambient" or "minimalist 
+  electronic"
+- Ducked to -22dB whenever VO is playing
+- Fades to silence in the final 2 seconds of the outro
+
+Captions:
+- Every VO line gets a matching burned-in caption
+- Captions appear 200ms before the VO begins (so viewers can read 
+  ahead slightly)
+- Captions fade out 300ms after the VO ends
+- Caption font: Inter 500, 20pt, Bone text on Deep Karoo pill with 
+  60% opacity, 8px corner radius, centred horizontally, positioned 
+  12% from the bottom of the frame
+
+DELIVERABLES
+
+1. The final MP4 video file at /artifacts/wattbuddy/public/demo/
+   sunpay-demo-v1.mp4, 1920×1080, ≤30MB compressed
+2. A poster frame (JPG, 1920×1080) extracted from 0:08 (Thabo's 
+   home screen settled) at /artifacts/wattbuddy/public/demo/
+   sunpay-demo-poster.jpg
+3. A captions file (.vtt or .srt) alongside the video for 
+   accessibility
+4. A short README at /artifacts/wattbuddy/public/demo/README.md 
+   documenting: the script section structure, the personas 
+   referenced, how to re-render if the script changes, and any 
+   known issues
+
+CONSTRAINTS
+
+DO NOT
+- Use any third-party stock footage or images that aren't already 
+  in the project
+- Show any persona's email address or referral code in the video 
+  (privacy hygiene even for demo accounts)
+- Use generic American TTS voices — they undermine the SA brand
+- Include any music with vocals
+- Exceed 2 minutes total runtime — if you're over, tighten Beat 4 
+  in each persona section rather than cutting whole beats
+- Mock or fake any number on screen — every Rand value shown must 
+  come from the actual simulator output for that persona
+
+OUTPUT TO SHARE
+
+1. Confirm the video renders end-to-end without errors
+2. Share the final MP4 inline or as a download link
+3. Confirm the total runtime is 120 seconds ± 1 second
+4. Confirm `pnpm typecheck` still passes
+5. Note any beats where the timing was tight and might need 
+   adjustment in v2
