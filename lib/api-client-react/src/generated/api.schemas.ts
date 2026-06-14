@@ -428,19 +428,67 @@ export interface ReferralApplyInput {
   code: string;
 }
 
+export type PartnerCategory = typeof PartnerCategory[keyof typeof PartnerCategory];
+
+
+export const PartnerCategory = {
+  finance: 'finance',
+  hardware: 'hardware',
+  software: 'software',
+  regulatory: 'regulatory',
+} as const;
+
 export interface Partner {
   id: string;
   name: string;
-  category: string;
-  blurb: string;
-  ctaLabel: string;
-  /** @nullable */
-  commissionHint?: string | null;
+  category: PartnerCategory;
+  subCategory: string;
+  oneLiner: string;
+  tierRelevance: number[];
+  logoInitials: string;
+  ctaText: string;
+  isAnchor: boolean;
+}
+
+export type PartnerGroupCategory = typeof PartnerGroupCategory[keyof typeof PartnerGroupCategory];
+
+
+export const PartnerGroupCategory = {
+  finance: 'finance',
+  hardware: 'hardware',
+  software: 'software',
+  regulatory: 'regulatory',
+} as const;
+
+export interface PartnerGroup {
+  category: PartnerGroupCategory;
+  partners: Partner[];
 }
 
 export interface PartnerList {
   tier: number;
-  partners: Partner[];
+  groups: PartnerGroup[];
+}
+
+export interface PartnerCatalog {
+  groups: PartnerGroup[];
+}
+
+export type PartnerIntentBodyIntentType = typeof PartnerIntentBodyIntentType[keyof typeof PartnerIntentBodyIntentType];
+
+
+export const PartnerIntentBodyIntentType = {
+  quote_requested: 'quote_requested',
+  info_viewed: 'info_viewed',
+} as const;
+
+export interface PartnerIntentBody {
+  intentType?: PartnerIntentBodyIntentType;
+}
+
+export interface PartnerIntentResult {
+  success: boolean;
+  message: string;
 }
 
 export type BrainReasoningConfidence = typeof BrainReasoningConfidence[keyof typeof BrainReasoningConfidence];

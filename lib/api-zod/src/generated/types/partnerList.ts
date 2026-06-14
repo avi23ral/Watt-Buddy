@@ -5,9 +5,9 @@
  * SunPay API — prosumer flexibility orchestration on Eskom Homeflex.
  * OpenAPI spec version: 0.1.0
  */
-import type { Partner } from './partner';
+import type { PartnerGroup } from './partnerGroup';
 
 export interface PartnerList {
   tier: number;
-  partners: Partner[];
+  groups: PartnerGroup[];
 }

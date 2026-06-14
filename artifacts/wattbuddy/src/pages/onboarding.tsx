@@ -49,12 +49,12 @@ const BILL_BRACKETS = [
   { value: 3000, label: "Over R3 500", hint: "Higher usage" },
 ];
 
-const CAP_CARDS: { key: CapKey; label: string; icon: typeof Zap }[] = [
-  { key: "eskom", label: "Eskom account", icon: Zap },
-  { key: "smartMeter", label: "Smart meter", icon: Gauge },
-  { key: "solar", label: "Solar panels", icon: Sun },
-  { key: "battery", label: "Battery", icon: BatteryCharging },
-  { key: "inverter", label: "Smart inverter", icon: Cpu },
+const CAP_CARDS: { key: CapKey; label: string; icon: typeof Zap; poweredBy?: string }[] = [
+  { key: "eskom", label: "Eskom account", icon: Zap, poweredBy: "Eskom" },
+  { key: "smartMeter", label: "Smart meter", icon: Gauge, poweredBy: "Conlog" },
+  { key: "solar", label: "Solar panels", icon: Sun, poweredBy: "Sunsynk · Versofy" },
+  { key: "battery", label: "Battery", icon: BatteryCharging, poweredBy: "Freedom Won" },
+  { key: "inverter", label: "Smart inverter", icon: Cpu, poweredBy: "Sunsynk · SolarEdge" },
   { key: "none", label: "None of these yet", icon: Ban },
 ];
 
@@ -419,6 +419,11 @@ export default function Onboarding() {
                       <span className="text-sm font-semibold leading-tight">
                         {c.label}
                       </span>
+                      {c.poweredBy && (
+                        <span className="text-[10px] leading-tight text-muted-foreground">
+                          powered by {c.poweredBy}
+                        </span>
+                      )}
                     </button>
                   );
                 })}

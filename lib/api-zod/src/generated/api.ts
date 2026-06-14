@@ -465,7 +465,28 @@ export const ApplyReferralCodeResponse = zod.object({
 
 
 /**
- * @summary Get the coming-soon partner cards for a specific tier
+ * @summary Get the full partner ecosystem grouped by category
+ */
+export const GetAllPartnersResponse = zod.object({
+  "groups": zod.array(zod.object({
+  "category": zod.enum(['finance', 'hardware', 'software', 'regulatory']),
+  "partners": zod.array(zod.object({
+  "id": zod.string(),
+  "name": zod.string(),
+  "category": zod.enum(['finance', 'hardware', 'software', 'regulatory']),
+  "subCategory": zod.string(),
+  "oneLiner": zod.string(),
+  "tierRelevance": zod.array(zod.number()),
+  "logoInitials": zod.string(),
+  "ctaText": zod.string(),
+  "isAnchor": zod.boolean()
+}))
+}))
+})
+
+
+/**
+ * @summary Get partner cards relevant to a specific tier, grouped by category
  */
 export const getPartnersForTierPathTierMax = 7;
 
@@ -477,14 +498,37 @@ export const GetPartnersForTierParams = zod.object({
 
 export const GetPartnersForTierResponse = zod.object({
   "tier": zod.number(),
+  "groups": zod.array(zod.object({
+  "category": zod.enum(['finance', 'hardware', 'software', 'regulatory']),
   "partners": zod.array(zod.object({
   "id": zod.string(),
   "name": zod.string(),
-  "category": zod.string(),
-  "blurb": zod.string(),
-  "ctaLabel": zod.string(),
-  "commissionHint": zod.string().nullish()
+  "category": zod.enum(['finance', 'hardware', 'software', 'regulatory']),
+  "subCategory": zod.string(),
+  "oneLiner": zod.string(),
+  "tierRelevance": zod.array(zod.number()),
+  "logoInitials": zod.string(),
+  "ctaText": zod.string(),
+  "isAnchor": zod.boolean()
 }))
+}))
+})
+
+
+/**
+ * @summary Register intent to engage a partner (capture only, no redirect)
+ */
+export const CreatePartnerIntentParams = zod.object({
+  "id": zod.coerce.string()
+})
+
+export const CreatePartnerIntentBody = zod.object({
+  "intentType": zod.enum(['quote_requested', 'info_viewed']).optional()
+})
+
+export const CreatePartnerIntentResponse = zod.object({
+  "success": zod.boolean(),
+  "message": zod.string()
 })
 
 

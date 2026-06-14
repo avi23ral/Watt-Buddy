@@ -13,6 +13,7 @@ import ValueFlow from "@/pages/value-flow";
 import Points from "@/pages/points";
 import Referrals from "@/pages/referrals";
 import Settings from "@/pages/settings";
+import Partners from "@/pages/partners";
 
 const queryClient = new QueryClient();
 
@@ -40,6 +41,9 @@ function Router() {
       </Route>
       <Route path="/settings">
         <ProtectedRoute component={Settings} />
+      </Route>
+      <Route path="/partners">
+        <ProtectedRoute component={Partners} />
       </Route>
       <Route component={NotFound} />
     </Switch>

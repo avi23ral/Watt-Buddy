@@ -1,105 +1,231 @@
-type Partner = {
-  id: string;
-  name: string;
-  category: string;
-  blurb: string;
-  ctaLabel: string;
-  commissionHint?: string | null;
+export type PartnerCategory = "finance" | "hardware" | "software" | "regulatory";
+
+export const CTA_DEFAULTS: Record<PartnerCategory, string> = {
+  finance: "Get pre-approval",
+  hardware: "Get a quote",
+  software: "Learn more",
+  regulatory: "View role",
 };
 
-export const PARTNERS_BY_TIER: Record<number, Partner[]> = {
-  1: [
-    {
-      id: "p-eskom-link",
-      name: "MyEskom Connect",
-      category: "Account linking",
-      blurb: "Pull your Eskom prepaid / contract details and bring them into SunPay.",
-      ctaLabel: "Coming soon",
-      commissionHint: null,
-    },
-  ],
-  2: [
-    {
-      id: "p-smartmeter-bay",
-      name: "Bay Power Metering",
-      category: "Smart meters",
-      blurb: "AMI smart meter installation across the Western Cape with City of CT compliance.",
-      ctaLabel: "Coming soon",
-      commissionHint: "Partner pays SunPay R250 per install",
-    },
-  ],
-  3: [
-    {
-      id: "p-solar-aurora",
-      name: "Aurora Solar EPC",
-      category: "Solar installers",
-      blurb: "Turnkey 5-15kW residential PV with finance via PaySolar.",
-      ctaLabel: "Coming soon",
-      commissionHint: null,
-    },
-    {
-      id: "p-solar-helio",
-      name: "Helio Roofworks",
-      category: "Solar installers",
-      blurb: "Premium residential PV with German inverters and 25-year workmanship guarantee.",
-      ctaLabel: "Coming soon",
-      commissionHint: null,
-    },
-  ],
-  4: [
-    {
-      id: "p-sseg-consult",
-      name: "SSEG Compliance Co",
-      category: "SSEG registration",
-      blurb: "End-to-end small-scale embedded generator registration with your municipality.",
-      ctaLabel: "Coming soon",
-      commissionHint: null,
-    },
-  ],
-  5: [
-    {
-      id: "p-bat-freedomwon",
-      name: "Freedom Won eTower",
-      category: "LiFePO4 batteries",
-      blurb: "South African-made lithium battery storage, 10-year warranty.",
-      ctaLabel: "Coming soon",
-      commissionHint: null,
-    },
-    {
-      id: "p-bat-pylontech",
-      name: "Pylontech US3000C",
-      category: "LiFePO4 batteries",
-      blurb: "Modular 3.5kWh battery stacks with broad inverter compatibility.",
-      ctaLabel: "Coming soon",
-      commissionHint: null,
-    },
-  ],
-  6: [
-    {
-      id: "p-inv-sunsynk",
-      name: "Sunsynk 8kW Hybrid",
-      category: "Dispatchable inverters",
-      blurb: "Cloud-controllable hybrid inverter with SunPay dispatch integration.",
-      ctaLabel: "Coming soon",
-      commissionHint: null,
-    },
-    {
-      id: "p-inv-victron",
-      name: "Victron MultiPlus-II",
-      category: "Dispatchable inverters",
-      blurb: "Modbus-controllable inverter for advanced grid-services participation.",
-      ctaLabel: "Coming soon",
-      commissionHint: null,
-    },
-  ],
-  7: [
-    {
-      id: "p-vpp-onboard",
-      name: "SunPay VPP",
-      category: "Virtual power plant",
-      blurb: "Enrol your battery in the SunPay virtual power plant. Monthly capacity payments + per-event dispatch revenue.",
-      ctaLabel: "Coming soon",
-      commissionHint: null,
-    },
-  ],
+export const PARTNER_CATEGORY_ORDER: PartnerCategory[] = [
+  "finance",
+  "hardware",
+  "software",
+  "regulatory",
+];
+
+export const PARTNER_INITIALS: Record<string, string> = {
+  "Standard Bank": "SB",
+  Nedbank: "ND",
+  WesBank: "WB",
+  Capitec: "CP",
+  "Versofy SOLAR": "VS",
+  GoSolr: "GS",
+  Sunsynk: "SS",
+  SolarEdge: "SE",
+  "Freedom Won": "FW",
+  Pylontech: "PY",
+  Conlog: "CO",
+  Sigenergy: "SG",
+  GridCars: "GC",
+  AWS: "AWS",
+  "Eskom (NEDCSA + NTCSA)": "ES",
+  NERSA: "NR",
+  SAPVIA: "SP",
 };
+
+function slug(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/\(.*?\)/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+export function initialsFor(name: string): string {
+  return PARTNER_INITIALS[name] ?? name.slice(0, 2).toUpperCase();
+}
+
+type PartnerSeed = {
+  name: string;
+  category: PartnerCategory;
+  subCategory: string;
+  oneLiner: string;
+  tierRelevance: number[];
+  isAnchor: boolean;
+  orderInCategory: number;
+};
+
+export const PARTNER_SEED: PartnerSeed[] = [
+  // FINANCE
+  {
+    name: "Standard Bank",
+    category: "finance",
+    subCategory: "loan",
+    oneLiner: "Solar finance via LookSee · pre-approval in minutes",
+    tierRelevance: [3, 5],
+    isAnchor: true,
+    orderInCategory: 0,
+  },
+  {
+    name: "Nedbank",
+    category: "finance",
+    subCategory: "loan",
+    oneLiner: "Solar loan, open to all South Africans",
+    tierRelevance: [3, 5],
+    isAnchor: false,
+    orderInCategory: 1,
+  },
+  {
+    name: "WesBank",
+    category: "finance",
+    subCategory: "loan",
+    oneLiner: "Competitive asset finance for solar systems",
+    tierRelevance: [3, 5],
+    isAnchor: false,
+    orderInCategory: 2,
+  },
+  {
+    name: "Capitec",
+    category: "finance",
+    subCategory: "loan",
+    oneLiner: "Solar finance for everyday South Africans",
+    tierRelevance: [3, 5],
+    isAnchor: false,
+    orderInCategory: 3,
+  },
+  // HARDWARE
+  {
+    name: "Versofy SOLAR",
+    category: "hardware",
+    subCategory: "installer",
+    oneLiner: "Solar-as-a-service · national installer network",
+    tierRelevance: [3],
+    isAnchor: false,
+    orderInCategory: 0,
+  },
+  {
+    name: "GoSolr",
+    category: "hardware",
+    subCategory: "installer",
+    oneLiner: "Subscription solar · no upfront capital",
+    tierRelevance: [3],
+    isAnchor: false,
+    orderInCategory: 1,
+  },
+  {
+    name: "Sunsynk",
+    category: "hardware",
+    subCategory: "inverter",
+    oneLiner: "South Africa's most-installed hybrid inverter",
+    tierRelevance: [3, 6],
+    isAnchor: true,
+    orderInCategory: 2,
+  },
+  {
+    name: "SolarEdge",
+    category: "hardware",
+    subCategory: "inverter",
+    oneLiner: "Premium grid-tied inverter · 12-year warranty",
+    tierRelevance: [3, 6],
+    isAnchor: false,
+    orderInCategory: 3,
+  },
+  {
+    name: "Freedom Won",
+    category: "hardware",
+    subCategory: "battery",
+    oneLiner: "Africa's largest lithium battery manufacturer",
+    tierRelevance: [5],
+    isAnchor: false,
+    orderInCategory: 4,
+  },
+  {
+    name: "Pylontech",
+    category: "hardware",
+    subCategory: "battery",
+    oneLiner: "Global volume leader · 8-year SA track record",
+    tierRelevance: [5],
+    isAnchor: false,
+    orderInCategory: 5,
+  },
+  {
+    name: "Conlog",
+    category: "hardware",
+    subCategory: "meter",
+    oneLiner: "Smart meters · National Treasury RT29 partner",
+    tierRelevance: [2],
+    isAnchor: false,
+    orderInCategory: 6,
+  },
+  // SOFTWARE
+  {
+    name: "Sigenergy",
+    category: "software",
+    subCategory: "platform",
+    oneLiner: "AI-native all-in-one inverter system",
+    tierRelevance: [6],
+    isAnchor: false,
+    orderInCategory: 0,
+  },
+  {
+    name: "GridCars",
+    category: "software",
+    subCategory: "platform",
+    oneLiner: "EV charging network · controllable load partner",
+    tierRelevance: [6, 7],
+    isAnchor: false,
+    orderInCategory: 1,
+  },
+  {
+    name: "AWS",
+    category: "software",
+    subCategory: "platform",
+    oneLiner: "Cloud infrastructure · enterprise-grade reliability",
+    tierRelevance: [1, 2, 3, 4, 5, 6, 7],
+    isAnchor: false,
+    orderInCategory: 2,
+  },
+  // REGULATORY
+  {
+    name: "Eskom (NEDCSA + NTCSA)",
+    category: "regulatory",
+    subCategory: "utility",
+    oneLiner: "Distribution + transmission counterparty",
+    tierRelevance: [1, 2, 3, 4, 5, 6, 7],
+    isAnchor: true,
+    orderInCategory: 0,
+  },
+  {
+    name: "NERSA",
+    category: "regulatory",
+    subCategory: "regulator",
+    oneLiner: "Energy regulator · Market Code 2026",
+    tierRelevance: [4, 7],
+    isAnchor: true,
+    orderInCategory: 1,
+  },
+  {
+    name: "SAPVIA",
+    category: "regulatory",
+    subCategory: "industry_body",
+    oneLiner: "SA Photovoltaic Industry Association",
+    tierRelevance: [3, 4],
+    isAnchor: false,
+    orderInCategory: 2,
+  },
+];
+
+export function seedRowFor(p: PartnerSeed) {
+  return {
+    name: p.name,
+    category: p.category,
+    subCategory: p.subCategory,
+    oneLiner: p.oneLiner,
+    tierRelevance: p.tierRelevance,
+    logoSlot: `/partners/${slug(p.name)}.svg`,
+    ctaText: CTA_DEFAULTS[p.category],
+    isAnchor: p.isAnchor,
+    orderInCategory: p.orderInCategory,
+  };
+}

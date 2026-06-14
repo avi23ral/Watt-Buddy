@@ -16,25 +16,38 @@ import { formatZar } from "@/lib/format";
 import { computeRungUplifts, stripTierPrefix, TIER_DESCRIPTION, type TierKey } from "@/lib/ladder";
 import { useToast } from "@/hooks/use-toast";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { PartnerCard } from "@/components/partner-card";
+
+const CATEGORY_LABELS: Record<string, string> = {
+  finance: "Finance",
+  hardware: "Hardware",
+  software: "Software",
+  regulatory: "Regulatory",
+};
 
 function PartnersList({ tier }: { tier: number }) {
   const { data } = useGetPartnersForTier(tier);
-  if (!data?.partners?.length) return null;
+  const groups = data?.groups ?? [];
+  const total = groups.reduce((n, g) => n + g.partners.length, 0);
+  if (!total) return null;
 
   return (
     <Accordion type="single" collapsible className="mt-4">
       <AccordionItem value="partners" className="border-none">
         <AccordionTrigger className="text-sm py-2 px-4 bg-muted/50 rounded-lg hover:no-underline hover:bg-muted">
-          Recommended Partners
+          Who can help you get here ({total})
         </AccordionTrigger>
-        <AccordionContent className="pt-4 grid gap-3">
-          {data.partners.map(p => (
-            <div key={p.id} className="p-3 border rounded-md bg-card flex justify-between items-center gap-4">
-              <div>
-                <div className="font-medium text-sm">{p.name}</div>
-                <div className="text-xs text-muted-foreground">{p.blurb}</div>
+        <AccordionContent className="pt-4 space-y-5">
+          {groups.map(group => (
+            <div key={group.category} className="space-y-2">
+              <div className="text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+                {CATEGORY_LABELS[group.category] ?? group.category}
               </div>
-              <Button size="sm" variant="secondary" disabled>Coming Soon</Button>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {group.partners.map(p => (
+                  <PartnerCard key={p.id} partner={p} />
+                ))}
+              </div>
             </div>
           ))}
         </AccordionContent>

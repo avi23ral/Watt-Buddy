@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useLocation } from "wouter";
+import { useLocation, Link } from "wouter";
 import { useGetMe, useCompleteOnboarding, useResetAccount } from "@workspace/api-client-react";
 import { useAuth } from "@workspace/replit-auth-web";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -225,7 +225,10 @@ export default function Settings() {
         </CardContent>
       </Card>
 
-      <div className="pt-8 flex justify-center">
+      <div className="pt-8 flex flex-col items-center gap-4">
+        <Link href="/partners" className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline">
+          About our partners
+        </Link>
         <Button variant="ghost" className="text-destructive hover:bg-destructive/10 hover:text-destructive" onClick={() => logout()}>
           <LogOut className="mr-2 h-4 w-4" /> Log Out
         </Button>

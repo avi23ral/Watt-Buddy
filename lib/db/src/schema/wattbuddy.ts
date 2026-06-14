@@ -221,7 +221,10 @@ export const partnersTable = pgTable(
       .defaultNow()
       .$onUpdate(() => new Date()),
   },
-  (t) => [index("partners_category_idx").on(t.category, t.orderInCategory)],
+  (t) => [
+    uniqueIndex("partners_name_unique").on(t.name),
+    index("partners_category_idx").on(t.category, t.orderInCategory),
+  ],
 );
 
 export type Partner = typeof partnersTable.$inferSelect;

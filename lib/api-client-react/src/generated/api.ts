@@ -36,6 +36,9 @@ import type {
   MobileTokenExchangeRequest,
   MobileTokenExchangeSuccess,
   OnboardingInput,
+  PartnerCatalog,
+  PartnerIntentBody,
+  PartnerIntentResult,
   PartnerList,
   PointsSummary,
   Recommendation,
@@ -1421,6 +1424,83 @@ export const useApplyReferralCode = <TError = ErrorType<ErrorEnvelope>,
       return useMutation(getApplyReferralCodeMutationOptions(options));
     }
 
+export const getGetAllPartnersUrl = () => {
+
+
+
+
+  return `/api/partners`
+}
+
+/**
+ * @summary Get the full partner ecosystem grouped by category
+ */
+export const getAllPartners = async ( options?: RequestInit): Promise<PartnerCatalog> => {
+
+  return customFetch<PartnerCatalog>(getGetAllPartnersUrl(),
+  {
+    ...options,
+    method: 'GET'
+
+
+  }
+);}
+
+
+
+
+
+export const getGetAllPartnersQueryKey = () => {
+    return [
+    `/api/partners`
+    ] as const;
+    }
+
+
+export const getGetAllPartnersQueryOptions = <TData = Awaited<ReturnType<typeof getAllPartners>>, TError = ErrorType<unknown>>( options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAllPartners>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+) => {
+
+const {query: queryOptions, request: requestOptions} = options ?? {};
+
+  const queryKey =  queryOptions?.queryKey ?? getGetAllPartnersQueryKey();
+
+
+
+    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAllPartners>>> = ({ signal }) => getAllPartners({ signal, ...requestOptions });
+
+
+
+
+
+   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAllPartners>>, TError, TData> & { queryKey: QueryKey }
+}
+
+export type GetAllPartnersQueryResult = NonNullable<Awaited<ReturnType<typeof getAllPartners>>>
+export type GetAllPartnersQueryError = ErrorType<unknown>
+
+
+/**
+ * @summary Get the full partner ecosystem grouped by category
+ */
+
+export function useGetAllPartners<TData = Awaited<ReturnType<typeof getAllPartners>>, TError = ErrorType<unknown>>(
+  options?: { query?:UseQueryOptions<Awaited<ReturnType<typeof getAllPartners>>, TError, TData>, request?: SecondParameter<typeof customFetch>}
+
+ ):  UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+
+  const queryOptions = getGetAllPartnersQueryOptions(options)
+
+  const query = useQuery(queryOptions) as  UseQueryResult<TData, TError> & { queryKey: QueryKey };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+
+
+
+
+
+
 export const getGetPartnersForTierUrl = (tier: number,) => {
 
 
@@ -1430,7 +1510,7 @@ export const getGetPartnersForTierUrl = (tier: number,) => {
 }
 
 /**
- * @summary Get the coming-soon partner cards for a specific tier
+ * @summary Get partner cards relevant to a specific tier, grouped by category
  */
 export const getPartnersForTier = async (tier: number, options?: RequestInit): Promise<PartnerList> => {
 
@@ -1477,7 +1557,7 @@ export type GetPartnersForTierQueryError = ErrorType<unknown>
 
 
 /**
- * @summary Get the coming-soon partner cards for a specific tier
+ * @summary Get partner cards relevant to a specific tier, grouped by category
  */
 
 export function useGetPartnersForTier<TData = Awaited<ReturnType<typeof getPartnersForTier>>, TError = ErrorType<unknown>>(
@@ -1497,6 +1577,78 @@ export function useGetPartnersForTier<TData = Awaited<ReturnType<typeof getPartn
 
 
 
+
+export const getCreatePartnerIntentUrl = (id: string,) => {
+
+
+
+
+  return `/api/partners/${id}/intent`
+}
+
+/**
+ * @summary Register intent to engage a partner (capture only, no redirect)
+ */
+export const createPartnerIntent = async (id: string,
+    partnerIntentBody?: PartnerIntentBody, options?: RequestInit): Promise<PartnerIntentResult> => {
+
+  return customFetch<PartnerIntentResult>(getCreatePartnerIntentUrl(id),
+  {
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      partnerIntentBody,)
+  }
+);}
+
+
+
+
+export const getCreatePartnerIntentMutationOptions = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPartnerIntent>>, TError,{id: string;data?: BodyType<PartnerIntentBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof createPartnerIntent>>, TError,{id: string;data?: BodyType<PartnerIntentBody>}, TContext> => {
+
+const mutationKey = ['createPartnerIntent'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof createPartnerIntent>>, {id: string;data?: BodyType<PartnerIntentBody>}> = (props) => {
+          const {id,data} = props ?? {};
+
+          return  createPartnerIntent(id,data,requestOptions)
+        }
+
+
+
+
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type CreatePartnerIntentMutationResult = NonNullable<Awaited<ReturnType<typeof createPartnerIntent>>>
+    export type CreatePartnerIntentMutationBody = BodyType<PartnerIntentBody> | undefined
+    export type CreatePartnerIntentMutationError = ErrorType<unknown>
+
+    /**
+ * @summary Register intent to engage a partner (capture only, no redirect)
+ */
+export const useCreatePartnerIntent = <TError = ErrorType<unknown>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof createPartnerIntent>>, TError,{id: string;data?: BodyType<PartnerIntentBody>}, TContext>, request?: SecondParameter<typeof customFetch>}
+ ): UseMutationResult<
+        Awaited<ReturnType<typeof createPartnerIntent>>,
+        TError,
+        {id: string;data?: BodyType<PartnerIntentBody>},
+        TContext
+      > => {
+      return useMutation(getCreatePartnerIntentMutationOptions(options));
+    }
 
 export const getGetBrainInsightUrl = () => {
 
