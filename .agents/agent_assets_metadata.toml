@@ -102,3 +102,9 @@ id = "IEtctgaK9LTMur6Ya_h-E"
 uri = "file://artifacts/sunpay-demo/public/audio/music/bed.mp3"
 type = "audio"
 title = "generated_music"
+
+[[outputs]]
+id = "8E3FhcDvG4dukOUbfl4OI"
+uri = "file://artifacts/wattbuddy/public/demo/sunpay-demo-v1.mp4"
+type = "video"
+title = "SunPay Pitch Demo (with audio, 120s)"
