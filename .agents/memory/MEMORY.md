@@ -1,2 +1,2 @@
-- [Wattbuddy/SunPay tier model](wattbuddy-tier-model.md) — tiers derived from 7 ordered capability gates; L7 (vpp) is unreachable via any startingProfile, must set vpp directly to seed an L7 demo.
-- [SunPay Brain](wattbuddy-brain.md) — UI narration of simulator output as a named "AI"; voice contract (lead with number, end with action+Rand), tier ledger gating, how to curl authed endpoints.
+- [Dev session auth for curl](dev-session-auth.md) — test authed API endpoints without OIDC by inserting a sessions row and passing it as `Authorization: Bearer <sid>`.
+- [Onboarding tier ladder + deferrals](onboarding-tier-ladder.md) — caps→tier is an ordered gate chain; onboarding has no SSEG/VPP card so users cap at tier 4; bill bracket maps to kWh not Rand.

@@ -1,0 +1,206 @@
+Goal: replace the placeholder "Coming soon" partners with the real 17-
+partner ecosystem we've committed to. Build a partner activation modal 
+that makes the ecosystem feel concrete in the demo. Also add small 
+partner-logo hints to the new onboarding flow's capability multi-select.
+
+PARTNER LIST — seed these exactly as written, do not modify or 
+substitute.
+
+FINANCE (4):
+- Standard Bank — "Solar finance via LookSee · pre-approval in minutes" 
+  — anchor, sub_category: "loan", tier_relevance: [3,5]
+- Nedbank — "Solar loan, open to all South Africans" — 
+  sub_category: "loan", tier_relevance: [3,5]
+- WesBank — "Competitive asset finance for solar systems" — 
+  sub_category: "loan", tier_relevance: [3,5]
+- Capitec — "Solar finance for everyday South Africans" — 
+  sub_category: "loan", tier_relevance: [3,5]
+
+HARDWARE (7):
+- Versofy SOLAR — "Solar-as-a-service · national installer network" — 
+  sub_category: "installer", tier_relevance: [3]
+- GoSolr — "Subscription solar · no upfront capital" — 
+  sub_category: "installer", tier_relevance: [3]
+- Sunsynk — "South Africa's most-installed hybrid inverter" — 
+  anchor, sub_category: "inverter", tier_relevance: [3,6]
+- SolarEdge — "Premium grid-tied inverter · 12-year warranty" — 
+  sub_category: "inverter", tier_relevance: [3,6]
+- Freedom Won — "Africa's largest lithium battery manufacturer" — 
+  sub_category: "battery", tier_relevance: [5]
+- Pylontech — "Global volume leader · 8-year SA track record" — 
+  sub_category: "battery", tier_relevance: [5]
+- Conlog — "Smart meters · National Treasury RT29 partner" — 
+  sub_category: "meter", tier_relevance: [2]
+
+SOFTWARE (3):
+- Sigenergy — "AI-native all-in-one inverter system" — 
+  sub_category: "platform", tier_relevance: [6]
+- GridCars — "EV charging network · controllable load partner" — 
+  sub_category: "platform", tier_relevance: [6,7]
+- AWS — "Cloud infrastructure · enterprise-grade reliability" — 
+  sub_category: "platform", tier_relevance: [1,2,3,4,5,6,7]
+
+REGULATORY (3):
+- Eskom (NEDCSA + NTCSA) — "Distribution + transmission counterparty" 
+  — anchor, sub_category: "utility", tier_relevance: [1,2,3,4,5,6,7]
+- NERSA — "Energy regulator · Market Code 2026" — 
+  anchor, sub_category: "regulator", tier_relevance: [4,7]
+- SAPVIA — "SA Photovoltaic Industry Association" — 
+  sub_category: "industry_body", tier_relevance: [3,4]
+
+TASK A — Schema and seed
+
+Create a new partners table:
+  - id (uuid, primary key)
+  - name (text)
+  - category (enum: finance | hardware | software | regulatory)
+  - sub_category (text)
+  - one_liner (text)
+  - tier_relevance (int[])
+  - logo_slot (text, placeholder path like "/partners/standard-bank.svg")
+  - cta_text (text, default per category: finance = "Get pre-approval", 
+    hardware = "Get a quote", software = "Learn more", 
+    regulatory = "View role")
+  - is_anchor (boolean)
+  - order_in_category (int)
+  - created_at, updated_at
+
+Create artifacts/api-server/src/scripts/seed-partners.ts. Idempotent — 
+wipes and recreates seeded entries on each run. Add "seed:partners" to 
+package.json scripts.
+
+Also create a partner_intents table:
+  - id (uuid)
+  - household_id (uuid, FK)
+  - partner_id (uuid, FK)
+  - intent_type (text: "quote_requested" | "info_viewed")
+  - created_at
+
+TASK B — Update /api/partners/:tier endpoint
+
+The current endpoint returns placeholders. Update to return the real 
+partner list filtered by tier_relevance containing the requested tier. 
+Response grouped by category, anchors first, then by order_in_category.
+
+Also add:
+- GET /api/partners — all partners grouped by category (for the 
+  ecosystem page)
+- POST /api/partners/:id/intent — logs a partner_intent row, returns 
+  { success: true, message: "We've saved your details. [Partner] will 
+  be in touch within 24 hours." }
+
+Update lib/api-spec/openapi.yaml and run codegen.
+
+TASK C — Partner cards on the Ladder page
+
+Each LOCKED ladder rung shows a "Recommended partners" sub-section with 
+relevant partner cards filtered by category + tier_relevance:
+  - L3 locked: Versofy, GoSolr (installers) + Standard Bank, Nedbank, 
+    WesBank, Capitec (finance)
+  - L5 locked: Freedom Won, Pylontech (batteries) + the four finance 
+    partners
+  - L6 locked: Sunsynk, SolarEdge, Sigenergy (inverter + platform)
+
+Each partner card displays:
+  - Logo placeholder (24px Deep Karoo rounded square with partner 
+    initials in Bone, 11px Inter 500 centred — initials specified 
+    below)
+  - Name (Inter 500, 14px)
+  - One-liner (Inter 400, 12px secondary)
+  - CTA button (small, secondary style)
+  - Anchor partners get a 4px Highveld Gold filled circle next to the 
+    name + a 1px gold border on the card
+
+Sub-categories within Hardware (installer / inverter / battery / 
+meter) appear as small uppercase grey labels (10px, letter-spacing 
+0.5px) above the relevant card groupings.
+
+TASK D — Partner activation modal
+
+Tapping any partner card opens a shadcn Sheet titled "Activate with 
+[partner name]". Contents:
+  Line 1 (16px primary): "You'll be redirected to [Partner Name]"
+  Line 2 (14px secondary): "Indicative quote in 3 minutes"
+  Line 3 (14px secondary): "SunPay shares your home profile · you stay 
+    in control"
+  Primary button: "Continue to [Partner Name]" (Highveld Gold)
+  Secondary button: "Maybe later"
+
+Tapping primary:
+  - POST /api/partners/:id/intent
+  - Toast: "Saved. [Partner Name] will be in touch within 24 hours."
+  - Closes the sheet
+  - Does NOT redirect anywhere — this is intent capture only
+
+TASK E — Partner ecosystem page
+
+Add /partners route (Wouter), linked from Settings footer as "About 
+our partners".
+
+Layout: 4-column grid, one column per category. Header: "The SunPay 
+ecosystem". Sub-header: "17 partners across finance, hardware, 
+software, and regulation — committed at launch, agreements post-
+pilot."
+
+Category headers (Finance / Hardware / Software / Regulatory) sit 
+above each column in Deep Karoo, 18px, 500 weight.
+
+Each column shows its partner cards stacked. Anchors slightly larger 
+(h-24) than non-anchors (h-20).
+
+TASK F — Partner-logo hints in onboarding capability multi-select
+
+The new onboarding flow (just shipped in the previous phase) has a 
+capability multi-select grid on screen 2. Add a small "powered by 
+[brand]" line under each capability card:
+
+  - Eskom account → "powered by Eskom NEDCSA"
+  - Smart meter → "powered by Conlog"
+  - Solar panels → "powered by Versofy + others"
+  - Battery → "powered by Freedom Won + Pylontech"
+  - Smart inverter → "powered by Sunsynk + SolarEdge"
+  - None of these yet → no hint line
+
+Render as 10px secondary text below the icon and label. These are 
+visual anchors that prime the user for the partner ecosystem they'll 
+encounter inside the app.
+
+PLACEHOLDER LOGO INITIALS
+
+- Standard Bank → "SB"
+- Nedbank → "ND"
+- WesBank → "WB"
+- Capitec → "CP"
+- Versofy SOLAR → "VS"
+- GoSolr → "GS"
+- Sunsynk → "SS"
+- SolarEdge → "SE"
+- Freedom Won → "FW"
+- Pylontech → "PY"
+- Conlog → "CO"
+- Sigenergy → "SG"
+- GridCars → "GC"
+- AWS → "AWS"
+- Eskom (NEDCSA + NTCSA) → "ES"
+- NERSA → "NR"
+- SAPVIA → "SP"
+
+CONSTRAINTS
+
+DO NOT
+- Build real partner API integrations — intent capture only
+- Invent partners not on the list above
+- Reorder or rename partners — the list is final
+- Hardcode partner data in the frontend — everything comes via the 
+  endpoints
+
+OUTPUT
+1. Confirm `pnpm seed:partners` runs successfully and 17 entries land 
+   in the partners table
+2. Confirm `pnpm typecheck` passes
+3. Screenshots of: a locked ladder rung showing partner cards, the 
+   /partners ecosystem page, the partner activation modal open, and 
+   the onboarding capability grid with partner-logo hints
+4. Tap a partner CTA and verify the intent is logged in 
+   partner_intents
+5. Note any deferred items

@@ -66,22 +66,6 @@ export const Province = {
   Northern_Cape: 'Northern Cape',
 } as const;
 
-/**
- * Self-declared starting position used to pre-flip the matching gates.
- */
-export type StartingProfile = typeof StartingProfile[keyof typeof StartingProfile];
-
-
-export const StartingProfile = {
-  new_to_eskom: 'new_to_eskom',
-  eskom_customer: 'eskom_customer',
-  smart_meter: 'smart_meter',
-  solar: 'solar',
-  solar_registered: 'solar_registered',
-  solar_battery: 'solar_battery',
-  solar_battery_dispatchable: 'solar_battery_dispatchable',
-} as const;
-
 export type GateKey = typeof GateKey[keyof typeof GateKey];
 
 
@@ -147,6 +131,16 @@ export interface MeSnapshot {
   headline: Headline;
 }
 
+/**
+ * Tariff plan. Currently always homeflex.
+ */
+export type OnboardingInputTariff = typeof OnboardingInputTariff[keyof typeof OnboardingInputTariff];
+
+
+export const OnboardingInputTariff = {
+  homeflex: 'homeflex',
+} as const;
+
 export interface OnboardingInput {
   /**
      * @minLength 1
@@ -159,7 +153,6 @@ export interface OnboardingInput {
      * @maximum 5000
      */
   monthlyConsumptionKwh: number;
-  startingProfile: StartingProfile;
   /**
      * @minimum 0
      * @maximum 50
@@ -170,6 +163,14 @@ export interface OnboardingInput {
      * @maximum 100
      */
   batteryKwh?: number;
+  /** User has an Eskom account → flips the eskom_account gate. */
+  hasEskomAccount?: boolean;
+  /** User has a smart meter → flips the smart_meter gate. */
+  hasSmartMeter?: boolean;
+  /** User has a smart/dispatchable inverter → flips the dispatchable_inverter gate. */
+  hasInverter?: boolean;
+  /** Tariff plan. Currently always homeflex. */
+  tariff?: OnboardingInputTariff;
   /**
      * Optional referral code from another user
      * @nullable

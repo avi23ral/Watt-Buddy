@@ -21,7 +21,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Loader2, Check, X, LogOut, RotateCcw } from "lucide-react";
-import { Province, StartingProfile } from "@workspace/api-client-react";
+import { Province } from "@workspace/api-client-react";
 import { useToast } from "@/hooks/use-toast";
 
 const CAPABILITY_LABELS: Record<string, string> = {
@@ -83,23 +83,20 @@ export default function Settings() {
 
   const handleSave = async () => {
     if (!me?.capabilities) return;
-    
-    // Determine starting profile based on current capabilities to not downgrade
-    let profile: StartingProfile = "eskom_customer";
-    const c = me.capabilities;
-    if (c.dispatchable_inverter || c.vpp) profile = "solar_battery_dispatchable";
-    else if (c.battery) profile = "solar_battery";
-    else if (c.solar || c.sseg) profile = "solar";
-    else if (c.smart_meter) profile = "smart_meter";
 
+    // Send the current capability state so a profile edit never downgrades
+    // gates. sseg/vpp aren't representable here; the server preserves them.
+    const c = me.capabilities;
     await update({
       data: {
         suburb,
         province,
         monthlyConsumptionKwh: consumption,
-        startingProfile: profile,
         solarKw: Number(solarKw) || 0,
         batteryKwh: Number(batteryKwh) || 0,
+        hasEskomAccount: c.eskom_account,
+        hasSmartMeter: c.smart_meter,
+        hasInverter: c.dispatchable_inverter,
       }
     });
   };

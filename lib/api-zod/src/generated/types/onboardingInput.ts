@@ -5,8 +5,8 @@
  * SunPay API — prosumer flexibility orchestration on Eskom Homeflex.
  * OpenAPI spec version: 0.1.0
  */
+import type { OnboardingInputTariff } from './onboardingInputTariff';
 import type { Province } from './province';
-import type { StartingProfile } from './startingProfile';
 
 export interface OnboardingInput {
   /**
@@ -20,7 +20,6 @@ export interface OnboardingInput {
      * @maximum 5000
      */
   monthlyConsumptionKwh: number;
-  startingProfile: StartingProfile;
   /**
      * @minimum 0
      * @maximum 50
@@ -31,6 +30,14 @@ export interface OnboardingInput {
      * @maximum 100
      */
   batteryKwh?: number;
+  /** User has an Eskom account → flips the eskom_account gate. */
+  hasEskomAccount?: boolean;
+  /** User has a smart meter → flips the smart_meter gate. */
+  hasSmartMeter?: boolean;
+  /** User has a smart/dispatchable inverter → flips the dispatchable_inverter gate. */
+  hasInverter?: boolean;
+  /** Tariff plan. Currently always homeflex. */
+  tariff?: OnboardingInputTariff;
   /**
      * Optional referral code from another user
      * @nullable

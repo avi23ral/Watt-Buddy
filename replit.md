@@ -45,7 +45,11 @@ _Populate as you build — explicit user instructions worth remembering across s
 
 ## Gotchas
 
-_Populate as you build — sharp edges, "always run X before Y" rules._
+- Onboarding caps map to tier via an ordered gate chain (`eskom→smart_meter→solar→sseg→battery→dispatchable_inverter→vpp`); there is no SSEG/VPP onboarding card, so onboarding-only users cap at tier 4. See `.agents/memory/onboarding-tier-ladder.md`.
+- `OnboardingInput` no longer carries `startingProfile`; the DB column is still NOT NULL so the route writes the `onboarding_v2` sentinel. Removing the write needs a migration (deferred).
+- On settings/re-onboarding update, the route preserves existing `sseg`/`vpp` caps so an edit can't downgrade a registered user.
+- To test authed API endpoints from the shell, insert a `sessions` row and pass `Authorization: Bearer <sid>` through `localhost:80` (no dev-login route, no `python3` — use `jq`). See `.agents/memory/dev-session-auth.md`.
+- After editing `openapi.yaml`, run `pnpm --filter @workspace/api-spec run codegen` before typecheck.
 
 ## Pointers
 

@@ -531,18 +531,6 @@ components:
         - North West
         - Northern Cape
 
-    StartingProfile:
-      type: string
-      description: Self-declared starting position used to pre-flip the matching gates.
-      enum:
-        - new_to_eskom
-        - eskom_customer
-        - smart_meter
-        - solar
-        - solar_registered
-        - solar_battery
-        - solar_battery_dispatchable
-
     GateKey:
       type: string
       enum:
@@ -647,7 +635,6 @@ components:
         - suburb
         - province
         - monthlyConsumptionKwh
-        - startingProfile
       properties:
         suburb:
           type: string
@@ -659,8 +646,6 @@ components:
           type: number
           minimum: 100
           maximum: 5000
-        startingProfile:
-          $ref: '#/components/schemas/StartingProfile'
         solarKw:
           type: number
           minimum: 0
@@ -669,6 +654,19 @@ components:
           type: number
           minimum: 0
           maximum: 100
+        hasEskomAccount:
+          type: boolean
+          description: User has an Eskom account → flips the eskom_account gate.
+        hasSmartMeter:
+          type: boolean
+          description: User has a smart meter → flips the smart_meter gate.
+        hasInverter:
+          type: boolean
+          description: User has a smart/dispatchable inverter → flips the dispatchable_inverter gate.
+        tariff:
+          type: string
+          enum: [homeflex]
+          description: Tariff plan. Currently always homeflex.
         referralCode:
           type: [string, 'null']
           description: Optional referral code from another user

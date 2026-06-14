@@ -162,9 +162,12 @@ export const CompleteOnboardingBody = zod.object({
   "suburb": zod.string().min(1).max(completeOnboardingBodySuburbMax),
   "province": zod.enum(['Western Cape', 'Gauteng', 'KwaZulu-Natal', 'Eastern Cape', 'Free State', 'Mpumalanga', 'Limpopo', 'North West', 'Northern Cape']),
   "monthlyConsumptionKwh": zod.number().min(completeOnboardingBodyMonthlyConsumptionKwhMin).max(completeOnboardingBodyMonthlyConsumptionKwhMax),
-  "startingProfile": zod.enum(['new_to_eskom', 'eskom_customer', 'smart_meter', 'solar', 'solar_registered', 'solar_battery', 'solar_battery_dispatchable']).describe('Self-declared starting position used to pre-flip the matching gates.'),
   "solarKw": zod.number().min(completeOnboardingBodySolarKwMin).max(completeOnboardingBodySolarKwMax).optional(),
   "batteryKwh": zod.number().min(completeOnboardingBodyBatteryKwhMin).max(completeOnboardingBodyBatteryKwhMax).optional(),
+  "hasEskomAccount": zod.boolean().optional().describe('User has an Eskom account → flips the eskom_account gate.'),
+  "hasSmartMeter": zod.boolean().optional().describe('User has a smart meter → flips the smart_meter gate.'),
+  "hasInverter": zod.boolean().optional().describe('User has a smart\/dispatchable inverter → flips the dispatchable_inverter gate.'),
+  "tariff": zod.enum(['homeflex']).optional().describe('Tariff plan. Currently always homeflex.'),
   "referralCode": zod.string().nullish().describe('Optional referral code from another user')
 })
 

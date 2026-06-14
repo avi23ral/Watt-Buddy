@@ -10,9 +10,9 @@ import {
 } from "@workspace/db";
 import { and, eq, isNull } from "drizzle-orm";
 import { CompleteOnboardingBody } from "@workspace/api-zod";
-import { capsFromStartingProfile, tierFromCaps, type StartingProfile } from "../lib/tier";
+import { tierFromCaps, type CapabilityFlags } from "../lib/tier";
 import { hashString } from "../lib/rng";
-import { getHouseholdByUser } from "../lib/db-helpers";
+import { getHouseholdByUser, getCapabilities } from "../lib/db-helpers";
 import { buildMeSnapshot } from "../lib/snapshot";
 import { GetMeResponse } from "@workspace/api-zod";
 
@@ -36,23 +36,39 @@ router.post("/onboarding", async (req, res) => {
     return;
   }
   const input = parsed.data;
-  const flags = capsFromStartingProfile(input.startingProfile as StartingProfile);
+  // Capability flags are derived directly from the onboarding selections.
+  // sseg and vpp have no onboarding card, so they default false for a new
+  // household and are preserved (never downgraded) on re-onboarding.
+  const solarKw = input.solarKw ?? 0;
+  const batteryKwh = input.batteryKwh ?? 0;
+  const flags: CapabilityFlags = {
+    eskom_account: input.hasEskomAccount ?? false,
+    smart_meter: input.hasSmartMeter ?? false,
+    solar: solarKw > 0,
+    sseg: false,
+    battery: batteryKwh > 0,
+    dispatchable_inverter: input.hasInverter ?? false,
+    vpp: false,
+  };
   // Coerce to signed 32-bit int — PG `integer` column rejects values > 2^31-1.
   const seed =
-    hashString(`${req.user.id}|${input.suburb}|${input.province}|${input.startingProfile}`) | 0;
+    hashString(`${req.user.id}|${input.suburb}|${input.province}|${solarKw}|${batteryKwh}`) | 0;
+  // The legacy starting_profile column is NOT NULL but no longer drives any
+  // logic; write a stable sentinel to satisfy the constraint. See deferral note.
+  const STARTING_PROFILE_SENTINEL = "onboarding_v2";
 
   const existing = await getHouseholdByUser(req.user.id);
 
   if (existing) {
+    const currentCaps = await getCapabilities(existing.id);
     await db
       .update(householdsTable)
       .set({
         suburb: input.suburb,
         province: input.province,
         monthlyConsumptionKwh: String(input.monthlyConsumptionKwh),
-        solarKw: String(input.solarKw ?? 0),
-        batteryKwh: String(input.batteryKwh ?? 0),
-        startingProfile: input.startingProfile,
+        solarKw: String(solarKw),
+        batteryKwh: String(batteryKwh),
       })
       .where(eq(householdsTable.id, existing.id));
     await db
@@ -61,10 +77,10 @@ router.post("/onboarding", async (req, res) => {
         eskomAccount: flags.eskom_account,
         smartMeter: flags.smart_meter,
         solar: flags.solar,
-        sseg: flags.sseg,
+        sseg: currentCaps?.sseg ?? false,
         battery: flags.battery,
         dispatchableInverter: flags.dispatchable_inverter,
-        vpp: flags.vpp,
+        vpp: currentCaps?.vpp ?? false,
       })
       .where(eq(capabilitiesTable.householdId, existing.id));
     const snapshot = await buildMeSnapshot(req.user);
@@ -79,9 +95,9 @@ router.post("/onboarding", async (req, res) => {
       suburb: input.suburb,
       province: input.province,
       monthlyConsumptionKwh: String(input.monthlyConsumptionKwh),
-      solarKw: String(input.solarKw ?? 0),
-      batteryKwh: String(input.batteryKwh ?? 0),
-      startingProfile: input.startingProfile,
+      solarKw: String(solarKw),
+      batteryKwh: String(batteryKwh),
+      startingProfile: STARTING_PROFILE_SENTINEL,
       simSeed: seed,
     })
     .returning();
