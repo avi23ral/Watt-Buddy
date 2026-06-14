@@ -5,10 +5,12 @@ import {
   integer,
   jsonb,
   numeric,
+  pgEnum,
   pgTable,
   text,
   timestamp,
   uniqueIndex,
+  uuid,
   varchar,
 } from "drizzle-orm/pg-core";
 import { usersTable } from "./auth";
@@ -192,3 +194,54 @@ export const brainActionsTable = pgTable(
 
 export type BrainAction = typeof brainActionsTable.$inferSelect;
 export type InsertBrainAction = typeof brainActionsTable.$inferInsert;
+
+export const partnerCategoryEnum = pgEnum("partner_category", [
+  "finance",
+  "hardware",
+  "software",
+  "regulatory",
+]);
+
+export const partnersTable = pgTable(
+  "partners",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    name: text("name").notNull(),
+    category: partnerCategoryEnum("category").notNull(),
+    subCategory: text("sub_category").notNull(),
+    oneLiner: text("one_liner").notNull(),
+    tierRelevance: integer("tier_relevance").array().notNull(),
+    logoSlot: text("logo_slot").notNull(),
+    ctaText: text("cta_text").notNull(),
+    isAnchor: boolean("is_anchor").notNull().default(false),
+    orderInCategory: integer("order_in_category").notNull().default(0),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true })
+      .notNull()
+      .defaultNow()
+      .$onUpdate(() => new Date()),
+  },
+  (t) => [index("partners_category_idx").on(t.category, t.orderInCategory)],
+);
+
+export type Partner = typeof partnersTable.$inferSelect;
+export type InsertPartner = typeof partnersTable.$inferInsert;
+
+export const partnerIntentsTable = pgTable(
+  "partner_intents",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    householdId: varchar("household_id")
+      .notNull()
+      .references(() => householdsTable.id, { onDelete: "cascade" }),
+    partnerId: uuid("partner_id")
+      .notNull()
+      .references(() => partnersTable.id, { onDelete: "cascade" }),
+    intentType: varchar("intent_type", { length: 24 }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("partner_intents_household_idx").on(t.householdId)],
+);
+
+export type PartnerIntent = typeof partnerIntentsTable.$inferSelect;
+export type InsertPartnerIntent = typeof partnerIntentsTable.$inferInsert;
