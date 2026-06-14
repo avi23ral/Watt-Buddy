@@ -9,6 +9,7 @@ _Replace the heading above with the project's name, and this line with one sente
 - `pnpm run build` — typecheck + build all packages
 - `pnpm --filter @workspace/api-spec run codegen` — regenerate API hooks and Zod schemas from the OpenAPI spec
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
+- `pnpm seed:partners` — (re)seed the partner catalogue (idempotent upsert; safe to re-run)
 - Required env: `DATABASE_URL` — Postgres connection string
 
 ## Stack
@@ -25,6 +26,7 @@ _Replace the heading above with the project's name, and this line with one sente
 - DB schema (source of truth): `lib/db/src/schema/wattbuddy.ts`
 - API contract (source of truth): `lib/api-spec/openapi.yaml` → codegen produces Zod schemas + React Query hooks
 - API server routes: `artifacts/api-server/src/routes/` (registered in `routes/index.ts`)
+- Partner catalogue (source of truth): `artifacts/api-server/src/lib/partners.ts` (seed data, initials map, CTA defaults); served via `routes/partners.ts`. Web never hardcodes catalogue data. See `.agents/memory/wattbuddy-partners.md`.
 - SunPay Brain narration backend: `artifacts/api-server/src/brain/` (`templates.ts`, `engine.ts`, `forecast.ts`, `ledger.ts`)
 - Web app: `artifacts/wattbuddy/src/` (pages in `pages/`, shared UI in `components/`)
 - Theme tokens: `artifacts/wattbuddy/src/index.css` — `primary` = Karoo navy, `signal` = Highveld Gold (CTA/cash), `accent` = Veld Green (earned)
