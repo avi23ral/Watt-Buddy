@@ -5,11 +5,12 @@ const ROOT = process.cwd();
 const cue = JSON.parse(readFileSync(join(ROOT, "artifacts/sunpay-demo/cue-sheet.json"), "utf8"));
 const lead = cue.captionLeadSec ?? 0.2;
 const tail = cue.captionTailSec ?? 0.3;
+const TOTAL = cue.totalMs / 1000;
 const OUT_DIR = "artifacts/wattbuddy/public/demo";
 mkdirSync(join(ROOT, OUT_DIR), { recursive: true });
 
 function clamp(t) {
-  return Math.max(0, Math.min(120, t));
+  return Math.max(0, Math.min(TOTAL, t));
 }
 function fmt(t, comma) {
   const ms = Math.round((t - Math.floor(t)) * 1000);

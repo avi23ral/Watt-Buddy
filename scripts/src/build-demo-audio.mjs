@@ -8,17 +8,11 @@ const VO_DIR = "artifacts/sunpay-demo/public/audio/vo";
 const MUSIC = "artifacts/sunpay-demo/public/audio/music/bed.mp3";
 const OUT = "scripts/.tmp/audio-mix.m4a";
 
-const TOTAL = 120;
+const TOTAL = cue.totalMs / 1000;
 const DUCK = Math.pow(10, cue.music.duckDb / 20); // -22dB -> ~0.0794
 const BASE = 0.62; // music base level (under VO it drops to BASE*DUCK)
 const RAMP = 0.2; // seconds duck ramp
-const idMap = {
-  vo01_title: "vo01_title.mp3", vo02_thabo_b1: "vo02_thabo_b1.mp3", vo03_thabo_b2: "vo03_thabo_b2.mp3",
-  vo04_thabo_b3: "vo04_thabo_b3.mp3", vo05_thabo_b4: "vo05_thabo_b4.mp3", vo06_trans1: "vo06_trans1.mp3",
-  vo07_naledi_b1: "vo07_naledi_b1.mp3", vo08_naledi_b2: "vo08_naledi_b2.mp3", vo09_naledi_b3: "vo09_naledi_b3.mp3",
-  vo10_naledi_b4: "vo10_naledi_b4.mp3", vo11_trans2: "vo11_trans2.mp3", vo12_sipho_b1: "vo12_sipho_b1.mp3",
-  vo13_sipho_b2: "vo13_sipho_b2.mp3", vo14_sipho_b3: "vo14_sipho_b3.mp3", vo15_outro: "vo15_outro.mp3",
-};
+const idMap = Object.fromEntries(cue.vo.map((v) => [v.id, `${v.id}.mp3`]));
 
 // Build per-interval duck gain: BASE outside, BASE*DUCK inside, linear RAMP edges.
 // f_i = BASE - (BASE - BASE*DUCK) * clamp(min((t-(s-R))/R, ((e+R)-t)/R, 1), 0, 1)

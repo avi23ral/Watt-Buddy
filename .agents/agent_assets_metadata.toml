@@ -101,10 +101,100 @@ title = "vo15_outro"
 id = "IEtctgaK9LTMur6Ya_h-E"
 uri = "file://artifacts/sunpay-demo/public/audio/music/bed.mp3"
 type = "audio"
-title = "generated_music"
+title = "sunpay upbeat bed"
 
 [[outputs]]
 id = "8E3FhcDvG4dukOUbfl4OI"
 uri = "file://artifacts/wattbuddy/public/demo/sunpay-demo-v1.mp4"
 type = "video"
 title = "SunPay Pitch Demo (with audio, 120s)"
+
+[[outputs]]
+id = "TSN697RqDMIcqk1pEqmJ0"
+uri = "file://artifacts/sunpay-demo/public/audio/vo/vo01_hook.mp3"
+type = "audio"
+title = "vo01_hook"
+
+[[outputs]]
+id = "q-iFWx8FUZjLNvM176wnm"
+uri = "file://artifacts/sunpay-demo/public/audio/vo/vo02_meet.mp3"
+type = "audio"
+title = "vo02_meet"
+
+[[outputs]]
+id = "g2wFWenaT_OyvsB_S3hrH"
+uri = "file://artifacts/sunpay-demo/public/audio/vo/vo03_journey.mp3"
+type = "audio"
+title = "vo03_journey"
+
+[[outputs]]
+id = "Ud3mOHzeZKbeP_ix__jll"
+uri = "file://artifacts/sunpay-demo/public/audio/vo/vo04_thabo_home.mp3"
+type = "audio"
+title = "vo04_thabo_home"
+
+[[outputs]]
+id = "3ZyZOBCAmYoVSs6lyF_4K"
+uri = "file://artifacts/sunpay-demo/public/audio/vo/vo05_thabo_sseg.mp3"
+type = "audio"
+title = "vo05_thabo_sseg"
+
+[[outputs]]
+id = "8olaCxD6yLYI99zZ5MCAL"
+uri = "file://artifacts/sunpay-demo/public/audio/vo/vo06_thabo_brain.mp3"
+type = "audio"
+title = "vo06_thabo_brain"
+
+[[outputs]]
+id = "Va6sLxqlgs3RyztKNBDMD"
+uri = "file://artifacts/sunpay-demo/public/audio/vo/vo07_thabo_climb.mp3"
+type = "audio"
+title = "vo07_thabo_climb"
+
+[[outputs]]
+id = "sD8WjFewWjpyGIDI5z8RL"
+uri = "file://artifacts/sunpay-demo/public/audio/vo/vo08_naledi_home.mp3"
+type = "audio"
+title = "vo08_naledi_home"
+
+[[outputs]]
+id = "WyMC1TbJhNc_YKCVKmIrX"
+uri = "file://artifacts/sunpay-demo/public/audio/vo/vo09_naledi_inverter.mp3"
+type = "audio"
+title = "vo09_naledi_inverter"
+
+[[outputs]]
+id = "3TJ-IVqQh084pTXqNw-x0"
+uri = "file://artifacts/sunpay-demo/public/audio/vo/vo10_naledi_brain.mp3"
+type = "audio"
+title = "vo10_naledi_brain"
+
+[[outputs]]
+id = "ZhNViM5K_hHri3kVb43Ki"
+uri = "file://artifacts/sunpay-demo/public/audio/vo/vo11_naledi_vpp.mp3"
+type = "audio"
+title = "vo11_naledi_vpp"
+
+[[outputs]]
+id = "M_nR859dB5YYmqAWFV_V5"
+uri = "file://artifacts/sunpay-demo/public/audio/vo/vo12_sipho_home.mp3"
+type = "audio"
+title = "vo12_sipho_home"
+
+[[outputs]]
+id = "KuyDIeUzQHmVCkntjF2VK"
+uri = "file://artifacts/sunpay-demo/public/audio/vo/vo13_sipho_smart.mp3"
+type = "audio"
+title = "vo13_sipho_smart"
+
+[[outputs]]
+id = "zDs-N9Z8NfMbilo--_4I4"
+uri = "file://artifacts/sunpay-demo/public/audio/vo/vo14_sipho_partners.mp3"
+type = "audio"
+title = "vo14_sipho_partners"
+
+[[outputs]]
+id = "RTJD7irRu6wBsJnrP-E7o"
+uri = "file://artifacts/wattbuddy/public/demo/sunpay-demo.mp4"
+type = "video"
+title = "SunPay Pitch Demo v2 (1920×1080, 119s)"

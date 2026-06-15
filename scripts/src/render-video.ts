@@ -10,7 +10,16 @@ const url = process.env.RENDER_URL || "about:blank";
 const outPath = process.env.RENDER_OUT || "scripts/.tmp/out.webm";
 const width = Number(process.env.RENDER_W || "1920");
 const height = Number(process.env.RENDER_H || "1080");
-const maxWaitMs = Number(process.env.RENDER_MAX_WAIT_MS || "140000");
+// Slow-motion record factor. The headless swiftshader compositor cannot paint
+// the heavy phone-scroll + framer-motion scenes fast enough at real-time, so
+// captured frames lag the scene state and accumulate drift (the outro paints
+// ~6s late). Running the app in slow-motion gives the renderer more wall-clock
+// budget per frame; finalize-demo.mjs speeds the video back up with setpts so
+// the separately-built audio stays aligned. Defaults to 1 (no scaling).
+const SLOW = Number(process.env.RENDER_SLOW || "1");
+const maxWaitMs = Number(
+  process.env.RENDER_MAX_WAIT_MS || String(120000 * SLOW + 40000),
+);
 
 async function main() {
   const tmpDir = join(dirname(outPath), ".rec_" + Date.now());
@@ -36,18 +45,70 @@ async function main() {
   });
   const page = await context.newPage();
 
-  // Capture the recording lifecycle markers fired by useVideoPlayer.
-  await page.addInitScript(() => {
-    const w = globalThis as unknown as Record<string, unknown>;
+  page.on("pageerror", (e) => console.log("[page-error]", e.message));
+  page.on("console", (m) => {
+    if (m.type() === "error" || m.type() === "warning")
+      console.log(`[page-${m.type()}]`, m.text());
+  });
+
+  // tsx/esbuild injects a `__name` keep-names helper into serialized functions,
+  // but that helper is undefined in the page (causing "__name is not defined").
+  // Define it via a raw-string init script (raw strings aren't esbuild-processed)
+  // so the typed addInitScript below can reference it safely.
+  await page.addInitScript({
+    content: "globalThis.__name = globalThis.__name || function (f) { return f; };",
+  });
+
+  // Install a virtual slow-motion clock (when SLOW > 1) and capture the
+  // recording lifecycle markers fired by useVideoPlayer. The markers
+  // deliberately use the *real* (unscaled) clock so OFFSET_SEC and LOOP_MS
+  // measure true wall time, while the app's setTimeout / rAF / performance.now
+  // are scaled so every scene, beat, and framer-motion tween runs SLOW× slower.
+  await page.addInitScript((slow: number) => {
+    const w = globalThis as unknown as {
+      setTimeout: (fn: (...a: unknown[]) => void, d?: number, ...a: unknown[]) => unknown;
+      setInterval: (fn: (...a: unknown[]) => void, d?: number, ...a: unknown[]) => unknown;
+      requestAnimationFrame: (cb: (t: number) => void) => unknown;
+      performance: { now: () => number };
+      Date: { now: () => number };
+      [key: string]: unknown;
+    };
+    const realPerfNow = w.performance.now.bind(w.performance);
+    const realDateNow = w.Date.now.bind(w.Date);
+    const t0 = realPerfNow();
+    const scaledNow = () => t0 + (realPerfNow() - t0) / slow;
+
+    // Define markers FIRST so they exist even if the scaling block below throws.
     w.startRecording = async () => {
-      w.__t0 = performance.now();
-      w.__t0wall = Date.now();
+      w.__t0 = realPerfNow();
+      w.__t0wall = realDateNow();
     };
     w.stopRecording = () => {
-      w.__tend = performance.now();
-      w.__tendwall = Date.now();
+      w.__tend = realPerfNow();
+      w.__tendwall = realDateNow();
     };
-  });
+
+    if (slow !== 1) {
+      try {
+        const _setTimeout = w.setTimeout.bind(w);
+        const _setInterval = w.setInterval.bind(w);
+        const _raf = w.requestAnimationFrame.bind(w);
+        w.setTimeout = (fn: (...a: unknown[]) => void, d?: number, ...a: unknown[]) =>
+          _setTimeout(fn, (d || 0) * slow, ...a);
+        w.setInterval = (fn: (...a: unknown[]) => void, d?: number, ...a: unknown[]) =>
+          _setInterval(fn, (d || 0) * slow, ...a);
+        w.requestAnimationFrame = (cb: (t: number) => void) =>
+          _raf(() => cb(scaledNow()));
+        Object.defineProperty(w.performance, "now", {
+          configurable: true,
+          writable: true,
+          value: scaledNow,
+        });
+      } catch (e) {
+        console.error("[slowmo-setup-failed]", (e as Error).message);
+      }
+    }
+  }, SLOW);
 
   const recStartWall = Date.now();
   console.log(`[render] goto ${url}`);
