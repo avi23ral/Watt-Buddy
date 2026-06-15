@@ -1,1 +1,1 @@
-- [SunPay demo video](sunpay-demo-video.md) — locked real-simulator numbers + render pipeline (slow-mo paint-lag fix, __name shim, detached render, -16 LUFS) for the 2-min pitch video.
+- [Open-demo public link](wattbuddy-open-demo.md) — anon visitors auto-enter a demo persona; needs ENABLE_DEMO_PERSONAS=true + public visibility; prod shares dev DB.
