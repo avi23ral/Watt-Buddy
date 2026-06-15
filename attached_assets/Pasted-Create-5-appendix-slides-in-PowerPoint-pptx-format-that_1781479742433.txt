@@ -1,0 +1,260 @@
+Create **5 appendix slides** in **PowerPoint (.pptx) format** that can be added to the end of the main SunPay presentation. These slides should visually show how the **SunPay mobile app** works for **one user persona**, using **phone mockups** and a clean, polished McKinsey-style design.
+
+## Overall purpose
+
+The appendix should show the **end-to-end app flow** for one user who can get the most value from SunPay. The goal is to make the app feel intuitive, credible and valuable.
+
+Use **one single persona throughout all 5 slides**:
+
+1. Who the user is
+2. How she connects her assets
+3. What she sees in the app
+4. How the app helps her optimise value
+5. What she saves and earns over time
+
+## Persona to use
+
+Use this persona throughout all 5 slides:
+
+**Naledi Mokoena**
+
+* Johannesburg homeowner
+* Has rooftop solar
+* Has a home battery
+* Has a smart meter
+* Uses an Eskom Time-of-Use tariff
+* Can export excess solar energy
+* Wants to reduce her electricity bill and earn value from her energy system
+
+Why she is the best persona:
+Naledi is a **full-stack prosumer**. She can generate, store, shift and export electricity, which allows SunPay to demonstrate its full value proposition.
+
+## Design style
+
+Keep the appendix aligned with the main SunPay deck:
+
+* White or very light grey background
+* Dark navy headings
+* Solar-gold accents
+* Thin grey dividers
+* Minimal text
+* McKinsey-style layout
+* Modern polished phone mockups
+* Use editable PowerPoint shapes and text boxes
+* Make each slide easy to edit manually
+* The phone should be the main visual element on each slide
+
+## Slide structure
+
+### Appendix Slide 1 — Persona introduction
+
+Title:
+**Appendix | User journey: Naledi as a full-stack prosumer**
+
+Purpose:
+Introduce Naledi and explain why she is the ideal SunPay user.
+
+Visual layout:
+
+* Left: persona card
+* Right: one large phone mockup showing the SunPay home screen
+* Small icons for home, solar roof, battery, smart meter, Eskom tariff
+
+Persona card content:
+**Naledi Mokoena**
+
+* Johannesburg homeowner
+* Rooftop solar
+* Home battery
+* Smart meter installed
+* Time-of-Use tariff
+* Wants to save and earn more from her energy assets
+
+Phone screen:
+Show a clean **Home Dashboard** with:
+
+* Solar generated today
+* Battery level
+* Grid import/export
+* Estimated savings today
+* “Best action today” card
+
+Bottom message:
+**Naledi is the ideal SunPay persona because she can generate, store, shift and export electricity.**
+
+---
+
+### Appendix Slide 2 — Step 1: connect assets and activate the account
+
+Title:
+**Naledi links her solar, battery and smart meter into one system**
+
+Purpose:
+Show onboarding and setup.
+
+Visual layout:
+
+* Centre: large phone mockup
+* Side or bottom: simple 3-step onboarding flow
+
+Phone screen content:
+Show an **Onboarding / Setup screen** with:
+
+* Link smart meter
+* Connect solar inverter
+* Connect battery
+* Confirm tariff type
+* Enable export credits
+* “Account activated” confirmation
+
+Mini flow diagram:
+
+1. Connect meter
+2. Connect solar and battery
+3. Confirm tariff and permissions
+
+Bottom message:
+**SunPay combines previously disconnected energy assets into one digital view.**
+
+---
+
+### Appendix Slide 3 — Step 2: track energy and see daily value
+
+Title:
+**SunPay helps Naledi understand her daily energy flows**
+
+Purpose:
+Show the core dashboard and day-to-day use.
+
+Visual layout:
+
+* One large phone mockup in the centre
+* Three short callout labels around the phone
+
+Phone screen:
+Show a **Daily Energy Dashboard** with:
+
+* Solar generated today
+* Home consumption
+* Battery status
+* Grid import/export
+* Estimated savings today
+* Time-of-Use price periods
+* Simple chart of morning / afternoon / evening activity
+
+Callout labels:
+
+1. **Track solar generation**
+2. **See when electricity is most valuable**
+3. **Monitor savings and exports**
+
+Bottom message:
+**SunPay turns technical energy data into a simple and understandable daily dashboard.**
+
+---
+
+### Appendix Slide 4 — Step 3: optimise value with AI guidance
+
+Title:
+**SunPay helps Naledi decide when to use, store or export power**
+
+Purpose:
+Show how the app creates value through optimisation.
+
+Visual layout:
+
+* Large phone mockup on one side
+* Small explanation panel on the other side
+
+Phone screen:
+Show an **AI Energy Coach** screen with recommendations such as:
+
+* “Strong solar output expected this afternoon”
+* “Store surplus energy before evening peak”
+* “Export extra power between 13:00–15:00”
+* “Expected value today: +R185”
+* “Estimated weekly saving: +R620”
+
+Show:
+
+* Forecast card
+* Action recommendation card
+* One button: **Optimise automatically**
+
+Explanatory panel:
+Three short value drivers:
+
+1. **Use** solar to reduce grid purchases
+2. **Store** energy for peak pricing periods
+3. **Export** excess energy when value is highest
+
+Bottom message:
+**SunPay uses AI to turn tariff and meter data into practical actions.**
+
+---
+
+### Appendix Slide 5 — Step 4: see savings, earnings and progress
+
+Title:
+**Naledi can clearly see what she saved, exported and earned**
+
+Purpose:
+Show the end result and user value.
+
+Visual layout:
+
+* Main phone mockup
+* Summary cards beside or below the phone
+
+Phone screen:
+Show an **Energy Wallet / Monthly Summary** screen with:
+
+* Total savings this month
+* Export value earned
+* Flexibility reward
+* Net bill reduction
+* Carbon emissions avoided
+* User badge: **Grid Supporter** or **Level 3 Prosumer**
+
+Example fields:
+
+* Solar value used at home
+* Battery savings
+* Export credits
+* Total monthly benefit
+
+Summary cards:
+
+* **Lower bill**
+* **New value from excess solar**
+* **Trusted monthly energy statement**
+* **Clear recommendation for next month**
+
+Bottom message:
+**SunPay helps Naledi treat energy not just as consumption, but as an asset that creates value.**
+
+## Visual requirements
+
+* Use a realistic smartphone frame on every slide
+* Ensure all five screens look like the same app
+* Use consistent SunPay colours and UI
+* Use concise text
+* Use icons and cards instead of paragraphs
+* Use believable but illustrative values
+* Make the deck fully editable in PowerPoint
+* Export as `.pptx`
+* Save file as:
+  **SunPay_Appendix_Naledi_AppFlow_JuMPStArT.pptx**
+
+## Quality checks
+
+Before finalising, check:
+
+* Naledi is used consistently as the only persona
+* The app screens look connected and realistic
+* The slides are visual and not wordy
+* The flow is clear: connect → track → optimise → earn
+* The value of SunPay is obvious to the audience
+* The appendix feels polished, credible and aligned with the main presentation
+
+Do not make the appendix playful or cartoonish. It should feel premium, strategic and presentation-ready.
