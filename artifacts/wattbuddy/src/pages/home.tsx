@@ -7,6 +7,8 @@ import { stripTierPrefix } from "@/lib/ladder";
 import { Button } from "@/components/ui/button";
 import { BrainInsight } from "@/components/brain-insight";
 import { BrainForecast } from "@/components/brain-forecast";
+import { PersonaToggle } from "@/components/persona-toggle";
+import { shouldShowPersonaSwitcher } from "@/components/persona-switcher";
 import {
   Area,
   CartesianGrid,
@@ -72,6 +74,11 @@ export default function Home() {
 
   return (
     <div className="p-6 lg:p-10 max-w-7xl mx-auto space-y-8">
+      {/* Demo profile toggle — only for demo persona accounts / dev */}
+      {shouldShowPersonaSwitcher(me?.user?.email) && (
+        <PersonaToggle currentEmail={me?.user?.email} />
+      )}
+
       {/* Page header */}
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
