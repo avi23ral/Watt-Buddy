@@ -6,6 +6,7 @@ import { PERSONAS, isPersonaEmail, personaByEmail } from "../lib/personas";
 import { tierFromCaps, tierLabel } from "../lib/tier";
 import { buildMeSnapshot } from "../lib/snapshot";
 import { createSession, SESSION_COOKIE, SESSION_TTL } from "../lib/auth";
+import { seedPersona } from "../lib/seed-runtime";
 
 const router: IRouter = Router();
 
@@ -69,10 +70,16 @@ router.post("/dev/persona-login", async (req, res) => {
     return;
   }
   const persona = personaByEmail(email)!;
-  const [u] = await db.select().from(usersTable).where(eq(usersTable.id, persona.id));
+  let [u] = await db.select().from(usersTable).where(eq(usersTable.id, persona.id));
   if (!u) {
-    res.status(400).json({ error: "Persona not seeded. Run `pnpm seed:personas`." });
-    return;
+    // Self-heal: the public demo seeds personas on boot, but if that hasn't run
+    // (or a fresh DB), seed this persona on demand so login always works.
+    await seedPersona(persona);
+    [u] = await db.select().from(usersTable).where(eq(usersTable.id, persona.id));
+    if (!u) {
+      res.status(500).json({ error: "Could not initialise demo persona." });
+      return;
+    }
   }
 
   // No refresh_token / expires_at: authMiddleware treats a session without an

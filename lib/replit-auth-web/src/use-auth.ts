@@ -42,9 +42,11 @@ export function useAuth(): AuthState {
   }, []);
 
   const login = useCallback(() => {
+    // No third-party sign-in: send the visitor to the in-app one-step persona
+    // picker (the public open-demo login page), respecting the artifact base.
     const meta = import.meta as unknown as { env?: { BASE_URL?: string } };
-    const base = (meta.env?.BASE_URL ?? "/").replace(/\/+$/, "") || "/";
-    window.location.href = `/api/login?returnTo=${encodeURIComponent(base)}`;
+    const base = (meta.env?.BASE_URL ?? "/").replace(/\/+$/, "");
+    window.location.href = `${base}/login`;
   }, []);
 
   const logout = useCallback(() => {

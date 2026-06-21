@@ -1,27 +1,74 @@
 import { useEffect, useState } from "react";
 import { useAuth } from "@workspace/replit-auth-web";
 import { Redirect } from "wouter";
-import { Button } from "@/components/ui/button";
 import { formatZar } from "@/lib/format";
-import { ArrowRight, ShieldCheck } from "lucide-react";
+import { ArrowRight, Loader2, ShieldCheck } from "lucide-react";
+
+type DemoPersona = {
+  email: string;
+  name: string;
+  firstName: string;
+  tier: number;
+  tierLabel: string;
+  suburb: string;
+  province: string;
+  monthlyZar: number;
+  seeded: boolean;
+};
 
 export default function Login() {
-  const { isAuthenticated, login } = useAuth();
+  const { isAuthenticated } = useAuth();
+  const [personas, setPersonas] = useState<DemoPersona[] | null>(null);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const res = await fetch("/api/dev/personas", { credentials: "include" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = (await res.json()) as { personas: DemoPersona[] };
+        if (!cancelled) setPersonas(data.personas);
+      } catch {
+        if (!cancelled) setError("Couldn't load the demo profiles. Please refresh.");
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   if (isAuthenticated) {
     return <Redirect to="/" />;
+  }
+
+  async function enterAs(email: string) {
+    setBusy(email);
+    setError(null);
+    try {
+      const res = await fetch("/api/dev/persona-login", {
+        method: "POST",
+        credentials: "include",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      window.location.reload();
+    } catch {
+      setBusy(null);
+      setError("Couldn't start the demo. Please try again.");
+    }
   }
 
   return (
     <div className="min-h-[100dvh] flex flex-col bg-background selection:bg-signal/30">
       <header className="flex items-center justify-between px-6 lg:px-10 py-4 border-b border-border/60">
         <Logo size="md" />
-        <Button
-          onClick={() => login()}
-          className="bg-signal text-primary hover:bg-signal/90 font-bold"
-        >
-          Sign in
-        </Button>
+        <div className="flex items-center gap-2 text-sm text-muted-foreground font-medium">
+          <ShieldCheck className="h-4 w-4 text-accent" />
+          Open demo · no sign-up
+        </div>
       </header>
 
       <main className="flex-1 flex items-center px-6 lg:px-10 py-8 lg:py-10">
@@ -32,7 +79,7 @@ export default function Login() {
               Built on Eskom Homeflex
             </div>
 
-            <h1 className="text-6xl lg:text-7xl font-bold tracking-tight text-primary leading-[1.02]">
+            <h1 className="text-5xl lg:text-6xl font-bold tracking-tight text-primary leading-[1.03]">
               Your solar
               <br />
               should be
@@ -41,38 +88,78 @@ export default function Login() {
             </h1>
 
             <p className="text-lg text-muted-foreground leading-snug max-w-md">
-              SunPay shows you exactly what your home earns every month — credited on your Eskom bill, verified to the kilowatt-hour.
+              SunPay shows you exactly what your home earns every month — credited on your Eskom bill, verified to the kilowatt-hour. Pick a profile below to explore the live demo.
             </p>
 
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 pt-1">
-              <Button
-                size="lg"
-                className="h-14 px-8 text-base rounded-xl bg-signal text-primary hover:bg-signal/90 shadow-lg shadow-signal/20 group font-bold"
-                onClick={() => login()}
-              >
-                See what you'd earn
-                <ArrowRight className="ml-2 h-5 w-5 transition-transform group-hover:translate-x-1" />
-              </Button>
-              <div className="flex items-center gap-2 text-sm text-muted-foreground font-medium">
+            <div className="flex flex-col gap-3">
+              <span className="text-[11px] uppercase tracking-[0.08em] text-muted-foreground font-bold">
+                Step in as
+              </span>
+
+              {!personas && !error && (
+                <div className="flex items-center gap-2 text-sm text-muted-foreground py-4">
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Loading demo profiles…
+                </div>
+              )}
+
+              {personas?.map((p) => (
+                <button
+                  key={p.email}
+                  type="button"
+                  disabled={busy !== null}
+                  onClick={() => enterAs(p.email)}
+                  data-testid={`button-enter-${p.firstName.toLowerCase()}`}
+                  className="group flex items-center justify-between gap-4 rounded-xl border border-border bg-card px-4 py-3.5 text-left transition-colors hover:border-signal/60 hover:bg-signal/[0.04] disabled:opacity-60 disabled:cursor-not-allowed"
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
+                      {p.firstName.slice(0, 1)}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="font-bold text-primary truncate">{p.name}</div>
+                      <div className="text-xs text-muted-foreground truncate">
+                        {p.tierLabel} · {p.suburb}, {p.province}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3 shrink-0">
+                    <div className="text-right">
+                      {p.monthlyZar > 0 ? (
+                        <>
+                          <div className="text-sm font-bold tabular-nums text-accent">
+                            {formatZar(p.monthlyZar)}
+                          </div>
+                          <div className="text-[10px] uppercase tracking-[0.06em] text-muted-foreground font-bold">
+                            per month
+                          </div>
+                        </>
+                      ) : (
+                        <div className="text-[11px] font-semibold text-muted-foreground">
+                          Just starting
+                        </div>
+                      )}
+                    </div>
+                    {busy === p.email ? (
+                      <Loader2 className="h-5 w-5 animate-spin text-signal" />
+                    ) : (
+                      <ArrowRight className="h-5 w-5 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-signal" />
+                    )}
+                  </div>
+                </button>
+              ))}
+
+              {error && (
+                <p className="text-sm text-destructive font-medium" data-testid="text-login-error">
+                  {error}
+                </p>
+              )}
+
+              <div className="flex items-center gap-2 text-sm text-muted-foreground font-medium pt-1">
                 <ShieldCheck className="h-4 w-4 text-accent" />
-                Free · No card required
+                Free · No card · No account needed
               </div>
             </div>
-
-            <button
-              type="button"
-              onClick={() => login()}
-              className="self-start inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
-            >
-              No solar yet? See your install path
-              <ArrowRight className="h-3.5 w-3.5" />
-            </button>
-
-            <dl className="grid grid-cols-3 gap-4 pt-4 border-t border-border/60">
-              <Stat label="Avg earned" value={`${formatZar(847)}/mo`} sub="typical household" />
-              <Stat label="Eligible" value="2.1M" sub="SA solar homes" />
-              <Stat label="Verified" value="Homeflex" sub="Eskom tariff" />
-            </dl>
           </div>
 
           <EnergyFlowVisual />
@@ -85,18 +172,6 @@ export default function Login() {
           <span>Built on Eskom Homeflex tariff</span>
         </div>
       </footer>
-    </div>
-  );
-}
-
-function Stat({ label, value, sub }: { label: string; value: string; sub: string }) {
-  return (
-    <div>
-      <dt className="text-[11px] uppercase tracking-[0.06em] text-muted-foreground font-bold">{label}</dt>
-      <dd className="mt-1 flex items-baseline gap-1">
-        <span className="text-2xl font-bold tabular-nums text-primary">{value}</span>
-        <span className="text-xs text-muted-foreground">{sub}</span>
-      </dd>
     </div>
   );
 }

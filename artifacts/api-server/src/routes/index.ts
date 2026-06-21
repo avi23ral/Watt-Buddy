@@ -30,11 +30,9 @@ router.use(referralsRouter);
 router.use(partnersRouter);
 router.use(brainRouter);
 
-// Demo persona tooling (/dev/*) mints sessions without OIDC, so it must never be
-// reachable on the published app. It is mounted only outside production, unless
-// explicitly opted in for a hosted demo via ENABLE_DEMO_PERSONAS=true.
-if (process.env.NODE_ENV !== "production" || process.env.ENABLE_DEMO_PERSONAS === "true") {
-  router.use(devRouter);
-}
+// The persona endpoints (/dev/*) ARE the login mechanism for this public open
+// demo: `/dev/persona-login` mints the session and `/dev/personas` feeds the
+// picker. They are intentionally always mounted — there is no other sign-in.
+router.use(devRouter);
 
 export default router;
